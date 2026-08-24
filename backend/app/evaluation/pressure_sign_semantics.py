@@ -24,10 +24,10 @@ from app.data.continuity import TimestampContinuityPolicy
 from app.data.guards import FeatureConfig
 from app.data.schema import (
     ACTIVE_POWER,
-    CanonicalSchema,
-    CanonicalVariable,
     GENERATOR_SPEED,
     ROTOR_SPEED,
+    CanonicalSchema,
+    CanonicalVariable,
     VariableRole,
     kelmarsh_v2_schema,
 )
