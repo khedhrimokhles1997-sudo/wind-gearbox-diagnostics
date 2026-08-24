@@ -1,0 +1,63 @@
+protocol_version: 2.0.0
+study_id: kelmarsh-2022-2024-exploratory-fuzzy-fmea-v2
+experiment_id: EXP-20260824-002
+parent_protocol: configs/kelmarsh_final_results_v1.yaml
+parent_final_results_directory: outputs/kelmarsh_2022_2024/final_results_v1
+output_directory: outputs/kelmarsh_2022_2024/fuzzy_fmea_v2
+
+scope:
+  post_freeze_exploratory: true
+  eligible_for_detection_cases_only: true
+  association_days: 14
+  persistence_qualified_only: true
+  expected_interval_minutes: 10
+  episode_sources:
+    - gearbox_oil_temperature
+    - gearbox_bearing_temperature
+    - independent_union
+    - coordinated_same_direction
+
+membership:
+  input: stored_continuous_ewma
+  boundaries: stored_frozen_validation_control_limits
+  positions_tuned_on_monitoring: false
+  high: "0 if x <= 0; x/U if 0 < x < U; 1 if x >= U"
+  low: "1 if x <= L; (-x)/(-L) if L < x < 0; 0 if x >= 0"
+  normal: "0 if x <= L; (x-L)/(-L) if L < x < 0; (U-x)/U if 0 <= x < U; 0 if x >= U"
+
+inference:
+  categorical_translation:
+    high: mu_HIGH
+    normal: mu_NORMAL
+    low: mu_LOW
+    any: 1
+  and_operator: minimum
+  support_threshold: NONE
+  unavailable_required_channel: NOT_EVALUABLE
+  weights: NONE
+  probabilities: NONE
+
+summaries:
+  cross_case_heatmap: maximum_episode_support
+  case_rule_maximum: maximum_of_episode_maxima
+  case_rule_median: median_of_episode_medians
+  leading_candidate_order: [case_rule_maximum_desc, case_rule_median_desc, rule_id_asc]
+  strong_overlap_margin_max: 0.10
+  meaningful_narrowing_margin_min_exclusive: 0.10
+  meaningful_narrowing_percentile_min: 0.95
+  healthy_percentile_definition: "proportion of healthy validation support values <= event support"
+
+expected_hashes:
+  final_pre_results_freeze: 977b94920f9d71dfa03d529fd87215034713cbb1813ee90702276868d8d07b36
+  fmea_v1_yaml: 1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740
+  parent_protocol: 9a4bb7a69e23dbd7a8279d17ef23626ed8ea1c6e50f697dccc289e62320a9671
+  ewma_validation: d51e2d8f275b7808dd474568bbb488cb6ff8bdaffc7a0f4e092ea8a56f274cf2
+  detections_validation: 979e14704721be9e481803b12e082016b649a5bf6710e01a49b153510f0dfea0
+  ewma_test: 41991931380b46234565bb33ce2d47ccc3829279e78aa0ae3146ee8f7de4adac
+  detections_test: efdd724890a743c366d9f113133b8035246c8c368c8bd64d85c312d17c712019
+
+interpretation_ceiling: >-
+  Preliminary candidate-mechanism matching from two highly redundant thermal
+  consequences; status evidence supplies context, but support intensities do
+  not establish cause, probability, diagnostic accuracy, or mechanism ground
+  truth.
