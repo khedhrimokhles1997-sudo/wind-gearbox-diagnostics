@@ -1,0 +1,121 @@
+registry_version: 1.0.0
+study_id: kelmarsh-2022-2024-v2
+inclusion_basis: status codes, exact descriptions, maintenance comments, timing and source provenance only
+cases:
+  - case_id: K4-2023-GEARBOX
+    turbine: Kelmarsh 4
+    period_start: 2023-01-01
+    period_end: 2023-07-31
+    selectors:
+      - status_codes: ["1922", "1924", "1729", "1920", "1860"]
+      - comment_contains:
+          - oil particle
+          - endoscope
+          - gearbox inspection
+          - gearbox exchange
+          - pat of gearbox exchange
+    event_category: gearbox_particle_degradation_and_exchange
+    evidence_level: maintenance_corroborated_status
+    confidence: high
+    case_role: core_rq3
+    eligible_for_detection: true
+    eligible_for_RQ3: true
+    context_only: false
+    healthy_reference_exclusion: true
+    inclusion_rationale: Repeated particle alarms, inspection comments and documented gearbox exchange form one degradation/intervention history.
+
+  - case_id: K5-2023-COOLING
+    turbine: Kelmarsh 5
+    period_start: 2023-01-01
+    period_end: 2023-12-31
+    selectors:
+      - status_codes: ["1815"]
+    event_category: gearbox_oil_cooling_failure
+    evidence_level: maintenance_corroborated_status
+    confidence: high
+    case_role: core_rq3
+    eligible_for_detection: true
+    eligible_for_RQ3: true
+    context_only: false
+    healthy_reference_exclusion: true
+    inclusion_rationale: Oil-cooler fan overload stop includes a replacement-delay maintenance comment.
+
+  - case_id: K4-2024-LOW-PRESSURE
+    turbine: Kelmarsh 4
+    period_start: 2024-01-01
+    period_end: 2024-12-31
+    selectors:
+      - status_codes: ["1510"]
+    event_category: low_gearbox_oil_pressure
+    evidence_level: maintenance_corroborated_status
+    confidence: high
+    case_role: core_rq3
+    eligible_for_detection: true
+    eligible_for_RQ3: true
+    context_only: false
+    healthy_reference_exclusion: true
+    inclusion_rationale: Repeated low-pressure stops culminate in a documented gear-oil coupling replacement.
+
+  - case_id: K2-2022-OIL-PUMP
+    turbine: Kelmarsh 2
+    period_start: 2022-01-01
+    period_end: 2022-12-31
+    selectors:
+      - status_codes: ["1800"]
+    event_category: gearbox_oil_pump_overload
+    evidence_level: status_only
+    confidence: medium
+    case_role: secondary
+    eligible_for_detection: false
+    eligible_for_RQ3: false
+    context_only: true
+    healthy_reference_exclusion: true
+    inclusion_rationale: Gear-oil pump overload occurs in model-development data and is retained as provenance/context, not future monitoring evidence.
+
+  - case_id: K6-2024-GEAR-SPEED
+    turbine: Kelmarsh 6
+    period_start: 2024-01-01
+    period_end: 2024-12-31
+    selectors:
+      - status_codes: ["1620"]
+    event_category: implausible_gear_speed
+    evidence_level: status_only
+    confidence: low
+    case_role: secondary
+    eligible_for_detection: true
+    eligible_for_RQ3: false
+    context_only: true
+    healthy_reference_exclusion: true
+    inclusion_rationale: Repeated implausible-speed stops are retained as a detection-limit/sensor context case, not a thermal mechanism case.
+
+  - case_id: K2-2022-DRIVETRAIN
+    turbine: Kelmarsh 2
+    period_start: 2022-01-01
+    period_end: 2022-12-31
+    selectors:
+      - status_codes: ["1050"]
+    event_category: drivetrain_monitoring
+    evidence_level: status_only
+    confidence: low
+    case_role: context
+    eligible_for_detection: false
+    eligible_for_RQ3: false
+    context_only: true
+    healthy_reference_exclusion: true
+    inclusion_rationale: Two drivetrain-oscillation warnings are retained as context without assuming gearbox specificity.
+
+  - case_id: K4-2022-DRIVETRAIN
+    turbine: Kelmarsh 4
+    period_start: 2022-01-01
+    period_end: 2022-12-31
+    selectors:
+      - status_codes: ["1050"]
+    event_category: drivetrain_monitoring
+    evidence_level: status_only
+    confidence: low
+    case_role: context
+    eligible_for_detection: false
+    eligible_for_RQ3: false
+    context_only: true
+    healthy_reference_exclusion: true
+    inclusion_rationale: The drivetrain warning is retained as context without assuming gearbox specificity.

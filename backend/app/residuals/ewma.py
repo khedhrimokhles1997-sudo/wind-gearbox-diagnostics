@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from app.core.errors import ConfigError
+from app.data.continuity import TimestampContinuityPolicy, continuity_breaks
 from app.residuals.engine import (
     NORMALIZED_RESIDUAL_COLUMN,
     TARGET_COLUMN,
@@ -185,6 +186,7 @@ class EwmaDetector:
         *,
         material_inflation_threshold: float = 2.0,
         gap_handling: GapHandling = GapHandling.CONTINUOUS,
+        continuity: TimestampContinuityPolicy | None = None,
     ) -> None:
         if not 0.0 < lam <= 1.0:
             raise ConfigError("EWMA lambda must be in (0, 1]", lam=lam)
@@ -194,12 +196,12 @@ class EwmaDetector:
         self.spec = spec
         self.material_inflation_threshold = material_inflation_threshold
         self.gap_handling = gap_handling
+        self.continuity = continuity or TimestampContinuityPolicy()
         self._sigma: dict[str, float] = {}
         self._source: PartitionRef | None = None
         self._last_gap_census: dict[str, Any] = {}
 
-    @staticmethod
-    def _restart_mask(timestamps: pd.Series, values: np.ndarray) -> np.ndarray:
+    def _restart_mask(self, timestamps: pd.Series, values: np.ndarray) -> np.ndarray:
         """Samples that begin a new contiguous segment.
 
         A gap is any step longer than the stream's own modal sampling
@@ -208,15 +210,9 @@ class EwmaDetector:
         ``np.nan_to_num`` silently did, charting an absent observation as
         perfectly normal.
         """
-        restart = np.zeros(len(values), dtype=bool)
-        if len(values) == 0:
-            return restart
-        restart[0] = True
-        steps = timestamps.diff()
-        modal: pd.Timedelta = pd.Timedelta(steps.median())
-        if pd.notna(modal) and modal > pd.Timedelta(0):
-            restart |= (steps > modal).to_numpy(dtype=bool, na_value=False)
+        restart = continuity_breaks(timestamps, self.continuity)
         missing = np.isnan(values)
+        restart |= missing
         restart |= np.concatenate([[False], missing[:-1]])
         return restart
 
@@ -322,6 +318,8 @@ class EwmaDetector:
             "n_samples": samples,
             "n_segments": segments,
             "n_discontinuities": max(segments - n_streams, 0),
+            "expected_interval_minutes": self.continuity.expected_interval_minutes,
+            "timestamp_tolerance_seconds": self.continuity.tolerance_seconds,
             "mean_segment_length": round(samples / segments, 3) if segments else None,
             "note": (
                 "Under CONTINUOUS the EWMA memory is carried across every "

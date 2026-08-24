@@ -1,0 +1,34 @@
+# Versioned 2022-2024 V2 mapping. The legacy mapping is intentionally
+# untouched. The headline targets and seven exogenous predictors are unchanged.
+schema_version: 2.0.0
+
+dataset:
+  timestamp_column: Date and time
+  source_timezone: UTC
+  encoding: utf-8
+  turbine_id_from_filename:
+    pattern: 'Turbine_Data_Kelmarsh_(\d)_'
+    template: 'Kelmarsh \1'
+  skip_lines: 9
+  header_comment_prefix: "#"
+  missing_value_tokens: ["NaN"]
+
+columns:
+  Wind speed (m/s):
+    canonical: wind_speed
+  Power (kW):
+    canonical: active_power
+  Rotor speed (RPM):
+    canonical: rotor_speed
+  Generator RPM (RPM):
+    canonical: generator_speed
+  Blade angle (pitch position) A (°):
+    canonical: pitch_angle
+  Ambient temperature (converter) (°C):
+    canonical: ambient_temperature
+  Nacelle temperature (°C):
+    canonical: nacelle_temperature
+  Gear oil temperature (°C):
+    canonical: gearbox_oil_temperature
+  Rear bearing temperature (°C):
+    canonical: gearbox_bearing_temperature

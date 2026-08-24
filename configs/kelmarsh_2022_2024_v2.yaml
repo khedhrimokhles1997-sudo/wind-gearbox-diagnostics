@@ -1,0 +1,92 @@
+# Frozen headline V2 study profile for the 2022-2024 multi-event case series.
+# This file is additive: the legacy 2016-2021 profile remains unchanged.
+profile_version: 2.0.0
+study_id: kelmarsh-2022-2024-v2
+event_registry_version: 1.0.0
+
+dataset:
+  expected_turbines:
+    - Kelmarsh 1
+    - Kelmarsh 2
+    - Kelmarsh 3
+    - Kelmarsh 4
+    - Kelmarsh 5
+    - Kelmarsh 6
+  year_folders:
+    - Kelmarsh_SCADA_2022_4457
+    - Kelmarsh_SCADA_2023_5961
+    - Kelmarsh_SCADA_2024_5962
+  modelling_start: 2022-01-01
+  modelling_end: 2024-12-31
+  expected_interval_minutes: 10
+  reconstruction:
+    enabled: true
+    chunk_rows: 100000
+    max_unresolved_core_conflict_fraction: 0.001
+    fail_when_tolerance_exceeded: true
+
+chronology:
+  # Frozen before the V2 headline event analysis: the first nine months of
+  # 2022 form TRAIN and the final quarter forms VALIDATION. 2023-2024 is
+  # unseen MONITORING. Model selection still uses the last 20% of TRAIN.
+  train_end: 2022-10-01
+  validation_end: 2023-01-01
+  inner_train_holdout_fraction: 0.20
+
+features:
+  predictors:
+    - active_power
+    - ambient_temperature
+    - generator_speed
+    - nacelle_temperature
+    - pitch_angle
+    - rotor_speed
+    - wind_speed
+  targets:
+    - gearbox_bearing_temperature
+    - gearbox_oil_temperature
+
+healthy_reference:
+  minimum_active_power_kw: 50.0
+  exclude_status_values: [Stop, Warning]
+  exclude_curtailment: false
+  pre_event_exclusion_days: 30
+  post_maintenance_exclusion_days: 2
+
+detection:
+  ewma_lambda: 0.2
+  control_limit_sigma: 3.0
+  control_limit_formulation: steady_state
+  gap_handling: reset
+  expected_interval_minutes: 10
+  persistence_min_samples: 3
+  strategies:
+    independent_union:
+      required_channels: 1
+      available_channels: 2
+      same_direction: false
+    coordinated_same_direction:
+      required_channels: 2
+      available_channels: 2
+      same_direction: true
+
+false_alarm:
+  observation_basis: row_time
+  threshold_match_metric: total_alarm_episodes_per_turbine_year
+  threshold_match_mode: lowest_nonzero_common_total_episode_burden
+  threshold_matching_tolerance_fraction: 0.05
+  multiplier_grid:
+    start: 2.0
+    stop: 12.0
+    fine_step_until: 6.0
+    fine_step: 0.25
+    coarse_step: 0.5
+
+event_association:
+  headline_window_days: 14
+  sensitivity_window_days: [7, 30]
+
+seeds:
+  model: 42
+  bootstrap: 42
+  plotting: 42

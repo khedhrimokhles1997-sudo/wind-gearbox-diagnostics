@@ -30,6 +30,20 @@ from app.core.logging import get_logger
 from app.core.time import localize_to_utc
 from app.data.mapping import ColumnMapping
 from app.data.provenance import ProvenanceChain, ProvenanceRecord
+from app.data.reconstruction import (
+    CONFLICT_COLUMN,
+    CONFLICTING_FIELDS_COLUMN,
+    FIELDS_COALESCED_COLUMN,
+    RAW_ROW_COUNT_COLUMN,
+    SOURCE_FILE_COLUMN,
+    SOURCE_ROW_FIRST_COLUMN,
+    SOURCE_ROW_LAST_COLUMN,
+    SPARSE_COALESCING_COLUMN,
+    ReconstructionReport,
+    SparseRowReconstructionConfig,
+    combine_reconstruction_reports,
+    reconstruct_sparse_csv,
+)
 from app.data.schema import CanonicalSchema, VariableRole
 
 _logger = get_logger("data.ingestion")
@@ -91,6 +105,7 @@ class CanonicalDataset:
     provenance: ProvenanceChain
     roles: dict[str, VariableRole]
     deduplication: DeduplicationReport | None = None
+    reconstruction: ReconstructionReport | None = None
 
     def __post_init__(self) -> None:
         if not self.provenance.sources:
@@ -110,6 +125,7 @@ class CanonicalDataset:
             provenance=self.provenance,
             roles=self.roles,
             deduplication=self.deduplication,
+            reconstruction=self.reconstruction,
         )
         return CanonicalDataset(
             frame=frame,
@@ -117,6 +133,7 @@ class CanonicalDataset:
             provenance=self.provenance.extended(stage, derived.content_hash),
             roles=self.roles,
             deduplication=self.deduplication,
+            reconstruction=self.reconstruction,
         )
 
 
@@ -244,6 +261,7 @@ def ingest_files(
     span_start: date | None = None,
     span_end: date | None = None,
     supplier_note: str = "",
+    reconstruction: SparseRowReconstructionConfig | None = None,
 ) -> CanonicalDataset:
     """Ingest one or more source files into a single canonical dataset.
 
@@ -257,15 +275,48 @@ def ingest_files(
 
     frames: list[pd.DataFrame] = []
     records: list[ProvenanceRecord] = []
+    reconstruction_reports = []
     for path in paths:
         encoding = mapping.dataset.encoding or detect_encoding(path)
-        raw = _read_frame(path, mapping, encoding)
+        if (
+            reconstruction is not None
+            and reconstruction.enabled
+            and path.suffix.lower() != ".parquet"
+        ):
+            selected = tuple(mapping.columns)
+            rebuilt = reconstruct_sparse_csv(
+                path,
+                timestamp_column=mapping.dataset.timestamp_column,
+                selected_columns=selected,
+                core_columns=selected,
+                encoding=encoding,
+                skip_lines=mapping.dataset.skip_lines,
+                header_comment_prefix=mapping.dataset.header_comment_prefix,
+                missing_value_tokens=mapping.dataset.missing_value_tokens,
+                config=reconstruction,
+            )
+            raw = rebuilt.frame
+            reconstruction_reports.append(rebuilt.report)
+        else:
+            raw = _read_frame(path, mapping, encoding)
         turbine_id = (
             mapping.dataset.turbine_id_from_filename.extract(path.name)
             if mapping.dataset.turbine_id_from_filename is not None
             else None
         )
         canonical = mapping.to_canonical(raw, schema, turbine_id=turbine_id)
+        for provenance_column in (
+            SOURCE_FILE_COLUMN,
+            RAW_ROW_COUNT_COLUMN,
+            SOURCE_ROW_FIRST_COLUMN,
+            SOURCE_ROW_LAST_COLUMN,
+            SPARSE_COALESCING_COLUMN,
+            FIELDS_COALESCED_COLUMN,
+            CONFLICT_COLUMN,
+            CONFLICTING_FIELDS_COLUMN,
+        ):
+            if provenance_column in raw.columns:
+                canonical[provenance_column] = raw[provenance_column].to_numpy()
         canonical = _to_utc(canonical, mapping, schema)
         canonical = _apply_span(canonical, schema, span_start, span_end)
         canonical["__source__"] = path.name
@@ -298,4 +349,9 @@ def ingest_files(
         provenance=ProvenanceChain(sources=tuple(records)),
         roles=roles,
         deduplication=report,
+        reconstruction=(
+            None
+            if reconstruction is None or not reconstruction_reports
+            else combine_reconstruction_reports(reconstruction, reconstruction_reports)
+        ),
     )

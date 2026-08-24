@@ -43,10 +43,12 @@ from app.core.logging import buffered_logs, experiment_logging, get_logger
 from app.core.time import utc_now
 from app.core.versioning import capture_version_stamp
 from app.data.cleaning import CleaningAudit, clean, impossible_predictor_rows
+from app.data.continuity import TimestampContinuityPolicy
 from app.data.guards import FeatureConfig, validate_feature_configuration
 from app.data.healthy_state import ExclusionWindow, HealthyStateBuilder, HealthyStateReport
 from app.data.ingestion import CanonicalDataset, ingest_files
 from app.data.mapping import ColumnMapping
+from app.data.reconstruction import SparseRowReconstructionConfig
 from app.data.schema import (
     ACTIVE_POWER,
     AMBIENT_TEMPERATURE,
@@ -60,6 +62,11 @@ from app.data.splitting import (
     SplitSpec,
     inner_chronological_holdout,
     split_chronologically,
+)
+from app.data.target_quality import (
+    TargetQualityReport,
+    assess_target_quality,
+    write_target_quality_reports,
 )
 from app.data.validation import DatasetReport, default_rules, validate
 from app.evaluation.residual_diagnostics import (
@@ -91,7 +98,9 @@ from app.residuals.engine import ResidualFrame, compute_residuals
 from app.residuals.ewma import (
     ControlLimitFormulation,
     ControlLimitSpec,
+    DetectionSeries,
     EwmaDetector,
+    EwmaSeries,
     GapHandling,
     InControlReport,
 )
@@ -130,6 +139,9 @@ class PipelineInputs:
     #: persistence (M-20 acceptance 2). None = entry text lands in artifacts
     #: only.
     limitations_path: Path | None = None
+    reconstruction: SparseRowReconstructionConfig | None = None
+    event_registry_metadata: dict[str, Any] | None = None
+    study_protocol: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -153,6 +165,11 @@ class PipelineResult:
     residual_diagnostics: dict[str, Any] = field(default_factory=dict)
     #: PROJECT.md §20 condition-sliced error tables (read-only).
     condition_diagnostics: dict[str, Any] = field(default_factory=dict)
+    target_quality: TargetQualityReport = field(
+        default_factory=lambda: TargetQualityReport(summary=(), violations=())
+    )
+    ewma_series: dict[str, tuple[EwmaSeries, ...]] = field(default_factory=dict)
+    detections: dict[str, tuple[DetectionSeries, ...]] = field(default_factory=dict)
 
 
 def _cleaning_metrics(
@@ -241,8 +258,10 @@ def run_pipeline(config: AppConfig, inputs: PipelineInputs) -> PipelineResult:
         span_start=span_start,
         span_end=span_end,
         supplier_note=inputs.supplier_note,
+        reconstruction=inputs.reconstruction,
     )
     dataset_report = validate(dataset, inputs.schema, default_rules(config.validation))
+    target_quality = assess_target_quality(dataset.frame, inputs.schema)
     cleaned, audit = clean(dataset, inputs.schema, list(inputs.cleaning_operations))
 
     # PROJECT.md §14: healthy training period → healthy validation period →
@@ -277,9 +296,14 @@ def run_pipeline(config: AppConfig, inputs: PipelineInputs) -> PipelineResult:
             raise ConfigError("Split partition is empty; cannot fit or monitor", partition=name)
 
     models, fit_reports, predictions = _fit_and_predict(config, inputs, partitions)
-    residual_frames, normalizer_stats, in_control, detection_metrics = _residual_stages(
-        config, inputs, partitions, predictions
-    )
+    (
+        residual_frames,
+        normalizer_stats,
+        in_control,
+        detection_metrics,
+        ewma_by_partition,
+        detections_by_partition,
+    ) = _residual_stages(config, inputs, partitions, predictions)
     residual_diagnostics = _residual_diagnostics(residual_frames)
 
     # ADR-022: the RQ1 headline is the healthy-filtered monitoring slice —
@@ -303,6 +327,9 @@ def run_pipeline(config: AppConfig, inputs: PipelineInputs) -> PipelineResult:
             "duplicates_removed": (
                 dataset.deduplication.duplicates_removed if dataset.deduplication else 0
             ),
+            "reconstruction": (
+                None if dataset.reconstruction is None else dataset.reconstruction.as_dict()
+            ),
         },
         "validation": {
             "errors": len(dataset_report.errors),
@@ -310,6 +337,7 @@ def run_pipeline(config: AppConfig, inputs: PipelineInputs) -> PipelineResult:
             "step_changes": len(dataset_report.step_changes),
         },
         "cleaning": _cleaning_metrics(audit, cleaned, dataset, inputs, split),
+        "target_quality": target_quality.as_dict(),
         "healthy_state": {
             "accepted": healthy_report.accepted,
             "excluded": healthy_report.excluded,
@@ -362,6 +390,9 @@ def run_pipeline(config: AppConfig, inputs: PipelineInputs) -> PipelineResult:
         metrics=metrics,
         residual_diagnostics=residual_diagnostics,
         condition_diagnostics=condition_tables,
+        target_quality=target_quality,
+        ewma_series=ewma_by_partition,
+        detections=detections_by_partition,
     )
 
 
@@ -531,7 +562,14 @@ def _residual_stages(
     inputs: PipelineInputs,
     partitions: dict[str, pd.DataFrame],
     predictions: dict[str, pd.DataFrame],
-) -> tuple[dict[str, ResidualFrame], dict[str, Any], InControlReport, dict[str, Any]]:
+) -> tuple[
+    dict[str, ResidualFrame],
+    dict[str, Any],
+    InControlReport,
+    dict[str, Any],
+    dict[str, tuple[EwmaSeries, ...]],
+    dict[str, tuple[DetectionSeries, ...]],
+]:
     """Residuals → normalization (Guard 4) → EWMA (PRIMARY) → in-control."""
     targets = inputs.feature.targets
     raw = {
@@ -564,10 +602,15 @@ def _residual_stages(
             formulation=ControlLimitFormulation(config.detection.control_limit_formulation),
         ),
         gap_handling=GapHandling(config.detection.gap_handling),
+        continuity=TimestampContinuityPolicy(
+            expected_interval_minutes=config.detection.expected_interval_minutes,
+            tolerance_seconds=config.detection.timestamp_tolerance_seconds,
+        ),
     )
     detector.fit_control_limits(normalized[source_partition], source)
     in_control = detector.characterize_in_control(normalized["validation"])
-    _, test_detections = detector.detect(normalized["test"])
+    validation_ewma, validation_detections = detector.detect(normalized["validation"])
+    test_ewma, test_detections = detector.detect(normalized["test"])
 
     detection_metrics: dict[str, Any] = {
         "fleet_relative": config.residual.fleet_relative,
@@ -577,7 +620,17 @@ def _residual_stages(
         "test_points": sum(len(d.states) for d in test_detections),
         "test_exceedance_points": sum(int((d.states != 0).sum()) for d in test_detections),
     }
-    return normalized, dict(normalizer.fitted_stats()), in_control, detection_metrics
+    return (
+        normalized,
+        dict(normalizer.fitted_stats()),
+        in_control,
+        detection_metrics,
+        {"validation": tuple(validation_ewma), "test": tuple(test_ewma)},
+        {
+            "validation": tuple(validation_detections),
+            "test": tuple(test_detections),
+        },
+    )
 
 
 #: PROJECT.md §20 condition variables. The ambient slice doubles as the
@@ -780,17 +833,60 @@ def run_experiment(
         store.write_report(experiment_id, "normalizer_stats", result.normalizer_stats)
         store.write_report(experiment_id, "residual_diagnostics", result.residual_diagnostics)
         store.write_report(experiment_id, "condition_diagnostics", result.condition_diagnostics)
+        write_target_quality_reports(result.target_quality, directory / "evaluation")
         for key, model in result.models.items():
             model.save(directory / "model" / key)
         for key, frame in result.predictions.items():
             frame.to_parquet(directory / "predictions" / f"{key}.parquet")
         for partition, residual_frame in result.residuals.items():
             residual_frame.data.to_parquet(directory / "residuals" / f"{partition}.parquet")
+        _persist_ewma_and_detections(directory, result)
         _persist_conditions(directory, inputs, result)
         if result.in_control is not None:
             store.write_report(experiment_id, "in_control_report", result.in_control.as_dict())
             _record_inflation(experiment_id, result.in_control, inputs.limitations_path)
     return experiment_id, result
+
+
+def _persist_ewma_and_detections(directory: Path, result: PipelineResult) -> None:
+    """Persist gap-aware point streams so episode outputs are reproducible."""
+
+    for partition, ewma_streams in result.ewma_series.items():
+        frames = [
+            pd.DataFrame(
+                {
+                    "turbine": stream.turbine,
+                    "target": stream.target,
+                    "timestamp_utc": stream.timestamps.to_numpy(),
+                    "ewma": stream.values.to_numpy(),
+                    "upper_control_limit": stream.upper.to_numpy(),
+                    "lower_control_limit": stream.lower.to_numpy(),
+                    "lambda": stream.lam,
+                    "sigma_multiplier": stream.spec.sigma_multiplier,
+                    "limit_formulation": stream.spec.formulation.value,
+                }
+            )
+            for stream in ewma_streams
+        ]
+        pd.concat(frames, ignore_index=True).to_parquet(
+            directory / "evaluation" / f"ewma_{partition}.parquet", index=False
+        )
+    for partition, detection_streams in result.detections.items():
+        frames = [
+            pd.DataFrame(
+                {
+                    "turbine": stream.turbine,
+                    "target": stream.target,
+                    "timestamp_utc": stream.timestamps.to_numpy(),
+                    "state": stream.states.to_numpy(),
+                    "method_label": stream.method_label,
+                }
+            )
+            for stream in detection_streams
+        ]
+        pd.concat(frames, ignore_index=True).to_parquet(
+            directory / "evaluation" / f"detections_{partition}.parquet", index=False
+        )
 
 
 def _persist_conditions(directory: Path, inputs: PipelineInputs, result: PipelineResult) -> None:
@@ -872,6 +968,9 @@ def _build_record(
             deduplication=(
                 result.cleaned.deduplication.as_dict() if result.cleaned.deduplication else None
             ),
+            reconstruction=(
+                result.cleaned.reconstruction.as_dict() if result.cleaned.reconstruction else None
+            ),
         ),
         split=SplitMetadata(
             spec=_spec_dict(inputs.split_spec),
@@ -904,6 +1003,10 @@ def _build_record(
             threshold_stats_source=config.residual.threshold_stats_source.value,
         ),
         flags=ExperimentFlagsRecord(thesis_official=inputs.flags.thesis_official),
+        event_registry=(
+            None if inputs.event_registry_metadata is None else dict(inputs.event_registry_metadata)
+        ),
+        study_protocol=None if inputs.study_protocol is None else dict(inputs.study_protocol),
     )
 
 

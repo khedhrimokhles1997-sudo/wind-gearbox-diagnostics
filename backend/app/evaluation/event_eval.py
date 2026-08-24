@@ -23,6 +23,8 @@ from typing import Any
 import pandas as pd
 
 from app.core.errors import ConfigError
+from app.data.continuity import TimestampContinuityPolicy
+from app.detection.episodes import extract_alarm_episodes
 from app.evaluation.events import AlarmLevelEvent
 from app.residuals.ewma import DetectionSeries
 
@@ -38,42 +40,35 @@ class PersistentDetection:
     first_timestamp_utc: pd.Timestamp
     run_length: int
     direction: int
+    target_or_strategy: str = ""
 
 
 def persistent_detections(
-    detections: list[DetectionSeries], *, min_samples: int
+    detections: list[DetectionSeries],
+    *,
+    min_samples: int,
+    continuity: TimestampContinuityPolicy | None = None,
 ) -> list[PersistentDetection]:
     """Sustained same-direction runs of length >= min_samples, per stream.
 
     A qualifying detection is timestamped at the FIRST sample of its run.
     """
-    if min_samples < 2:
-        raise ConfigError(
-            "Persistence requires min_samples >= 2; isolated single-sample "
-            "crossings never count as detections (ADR-017b)",
-            min_samples=min_samples,
+    episodes = extract_alarm_episodes(
+        detections,
+        min_samples=min_samples,
+        continuity=continuity,
+    )
+    found = [
+        PersistentDetection(
+            turbine=episode.turbine,
+            first_timestamp_utc=episode.episode_start,
+            run_length=episode.sample_count,
+            direction=episode.direction,
+            target_or_strategy=episode.target_or_strategy,
         )
-    found: list[PersistentDetection] = []
-    for stream in detections:
-        states = stream.states.to_numpy()
-        timestamps = stream.timestamps.reset_index(drop=True)
-        run_start = 0
-        run_value = 0
-        for i in range(len(states) + 1):
-            value = states[i] if i < len(states) else 0
-            if value == run_value:
-                continue
-            if run_value != 0 and i - run_start >= min_samples:
-                found.append(
-                    PersistentDetection(
-                        turbine=stream.turbine,
-                        first_timestamp_utc=pd.Timestamp(timestamps.iloc[run_start]),
-                        run_length=i - run_start,
-                        direction=int(run_value),
-                    )
-                )
-            run_start = i
-            run_value = int(value)
+        for episode in episodes
+        if episode.persistence_qualified
+    ]
     return sorted(found, key=lambda d: (d.turbine, d.first_timestamp_utc))
 
 
@@ -254,6 +249,7 @@ def evaluate_events(
     min_samples: int,
     min_events_for_inferential: int = 2,
     expected_direction: int | None = None,
+    continuity: TimestampContinuityPolicy | None = None,
 ) -> EvaluationResult:
     """Event-level evaluation under the ADR-017 matching rule.
 
@@ -266,7 +262,11 @@ def evaluate_events(
     """
     if not events:
         raise ConfigError("No events supplied; event evaluation is undefined")
-    persistent = persistent_detections(detections, min_samples=min_samples)
+    persistent = persistent_detections(
+        detections,
+        min_samples=min_samples,
+        continuity=continuity,
+    )
     matches = tuple(
         match_event(e, persistent, window_days=window_days, expected_direction=expected_direction)
         for e in events

@@ -293,6 +293,10 @@ class DetectionConfig(StrictModel):
     persistence_min_samples: int = provisional_field(
         3, "Consecutive exceedance samples for a persistent detection", ge=2
     )
+    #: Shared continuity contract for EWMA reset, persistence, episodes and
+    #: false-alarm counting. Kelmarsh headline exports are ten-minute SCADA.
+    expected_interval_minutes: int = Field(default=10, ge=1)
+    timestamp_tolerance_seconds: int = Field(default=0, ge=0)
     #: ADR-042 (PROPOSED): whether the EWMA recursion carries its memory
     #: across discontinuities. ``continuous`` reproduces every stored result
     #: and stays the default until the author rules; ``reset`` restarts the

@@ -50,6 +50,7 @@ class StatusValue(StrEnum):
     STOP = "Stop"
     WARNING = "Warning"
     COMMUNICATION = "Communication"
+    CURTAILMENT = "Curtailment"
 
 
 def _require_utc(value: pd.Timestamp, field_name: str) -> None:
@@ -100,6 +101,13 @@ class AlarmLevelEvent(OperationalEvent):
     """
 
     status: StatusValue | None = None
+    comment: str = ""
+    service_contract_category: str = ""
+    iec_category: str = ""
+    global_contract_category: str = ""
+    custom_contract_category: str = ""
+    source_filename: str = ""
+    source_row: int | None = None
 
 
 @dataclass(frozen=True)
@@ -138,6 +146,8 @@ def parse_status_frame(
     frame: pd.DataFrame,
     *,
     turbine: str,
+    source_filename: str = "",
+    source_row_offset: int = 2,
     rejected: list[dict[str, str]] | None = None,
 ) -> list[AlarmLevelEvent]:
     """Greenbyte status rows → alarm-level events (UTC; census-declared).
@@ -145,7 +155,8 @@ def parse_status_frame(
     ``Timestamp end`` holding the literal ``-`` becomes ``None`` — most
     status rows carry no measurable duration (LIM-003), and that absence is
     preserved, never imputed. A ``Status`` value outside the observed
-    four-value vocabulary is an error: the census does not assume beyond it.
+    supported vocabulary is an error. Optional category and maintenance
+    columns are retained verbatim when present.
 
     ``rejected``: when a list is supplied, rows the event constructor
     refuses (e.g. end-before-start timestamp pairs — real rows exist in the
@@ -157,14 +168,14 @@ def parse_status_frame(
     if missing:
         raise ConfigError("Status frame lacks expected columns", missing=missing)
     events: list[AlarmLevelEvent] = []
-    for _, row in frame.iterrows():
+    for row_index, row in frame.iterrows():
         raw_status = str(row["Status"]).strip()
         try:
             status = StatusValue(raw_status)
         except ValueError as exc:
             raise ConfigError(
                 "Status value outside the observed vocabulary "
-                "(census: Informational/Stop/Warning/Communication)",
+                "(Informational/Stop/Warning/Communication/Curtailment)",
                 value=raw_status,
             ) from exc
         raw_end = str(row["Timestamp end"]).strip()
@@ -179,6 +190,13 @@ def parse_status_frame(
                     code=str(row["Code"]).strip(),
                     description=str(row["Message"]).strip(),
                     status=status,
+                    comment=str(row.get("Comment", "")).strip(),
+                    service_contract_category=str(row.get("Service contract category", "")).strip(),
+                    iec_category=str(row.get("IEC category", "")).strip(),
+                    global_contract_category=str(row.get("Global contract category", "")).strip(),
+                    custom_contract_category=str(row.get("Custom contract category", "")).strip(),
+                    source_filename=source_filename,
+                    source_row=int(str(row_index)) + source_row_offset,
                 )
             )
         except ConfigError as exc:
@@ -219,7 +237,16 @@ def parse_status_csv(
         schema_version=schema_version,
         mapping_hash="status-export-parser-v1",
     )
-    return parse_status_frame(frame, turbine=turbine, rejected=rejected), record
+    return (
+        parse_status_frame(
+            frame,
+            turbine=turbine,
+            source_filename=path.name,
+            source_row_offset=skip_lines + 2,
+            rejected=rejected,
+        ),
+        record,
+    )
 
 
 def _utc(text: str) -> pd.Timestamp:

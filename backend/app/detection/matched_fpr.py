@@ -39,10 +39,11 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Protocol
 
-import numpy as np
 import pandas as pd
 
 from app.core.errors import ConfigError
+from app.data.continuity import TimestampContinuityPolicy
+from app.detection.episodes import extract_flag_episodes
 from app.detection.single import states_at_multiplier
 from app.residuals.ewma import EwmaSeries
 
@@ -142,6 +143,112 @@ class CoordinatedPipeline:
         return flags
 
 
+class TwoTargetStrategy(StrEnum):
+    """Frozen V2 monitoring policies; target cardinality is explicit."""
+
+    INDEPENDENT_UNION = "independent_union"
+    COORDINATED_SAME_DIRECTION = "coordinated_same_direction"
+
+
+class TwoTargetMonitoringPipeline:
+    """V2 1-of-2 union or same-direction 2-of-2 monitoring.
+
+    The constructor requires exactly two named targets, so adding a future
+    third target to the model cannot silently change the V2 policy.
+    """
+
+    def __init__(
+        self,
+        series: Sequence[EwmaSeries],
+        *,
+        strategy: TwoTargetStrategy,
+        targets: tuple[str, str],
+    ) -> None:
+        if len(set(targets)) != 2:
+            raise ConfigError("V2 monitoring requires exactly two distinct targets")
+        self.strategy = strategy
+        self.targets = targets
+        self._by_turbine: dict[str, dict[str, EwmaSeries]] = {}
+        for stream in series:
+            if stream.target not in targets:
+                continue
+            turbine_streams = self._by_turbine.setdefault(stream.turbine, {})
+            if stream.target in turbine_streams:
+                raise ConfigError(
+                    "Multiple EWMA streams for one V2 turbine/target",
+                    turbine=stream.turbine,
+                    target=stream.target,
+                )
+            turbine_streams[stream.target] = stream
+        if not self._by_turbine:
+            raise ConfigError("V2 monitoring has no target streams")
+        incomplete = {
+            turbine: sorted(set(targets) - set(streams))
+            for turbine, streams in self._by_turbine.items()
+            if set(streams) != set(targets)
+        }
+        if incomplete:
+            raise ConfigError("V2 turbines do not carry both targets", incomplete=incomplete)
+
+    @property
+    def name(self) -> str:
+        return self.strategy.value
+
+    @property
+    def policy_metadata(self) -> dict[str, Any]:
+        if self.strategy is TwoTargetStrategy.INDEPENDENT_UNION:
+            return {
+                "strategy": self.name,
+                "required_channels": 1,
+                "available_channels": 2,
+                "same_direction": False,
+                "label": "1 of 2",
+                "targets": list(self.targets),
+            }
+        return {
+            "strategy": self.name,
+            "required_channels": 2,
+            "available_channels": 2,
+            "same_direction": True,
+            "label": "2 of 2 same direction",
+            "targets": list(self.targets),
+        }
+
+    def alarm_states(self, multiplier: float) -> dict[str, pd.Series]:
+        output: dict[str, pd.Series] = {}
+        for turbine, streams in self._by_turbine.items():
+            state_frames = []
+            for target in self.targets:
+                stream = streams[target]
+                detection = states_at_multiplier(stream, multiplier)
+                state_frames.append(
+                    pd.DataFrame(
+                        {target: detection.states.to_numpy()},
+                        index=pd.Index(detection.timestamps, name="timestamp"),
+                    )
+                )
+            joined = pd.concat(state_frames, axis=1, join="outer").sort_index()
+            valid = joined.notna()
+            high = joined.eq(1)
+            low = joined.eq(-1)
+            if self.strategy is TwoTargetStrategy.INDEPENDENT_UNION:
+                high_alarm = high.any(axis=1)
+                low_alarm = low.any(axis=1)
+            else:
+                both_present = valid.all(axis=1)
+                high_alarm = both_present & high.all(axis=1)
+                low_alarm = both_present & low.all(axis=1)
+            states = pd.Series(0, index=joined.index, dtype=int)
+            states.loc[high_alarm] = 1
+            states.loc[low_alarm] = -1
+            states.loc[high_alarm & low_alarm] = 2
+            output[turbine] = states
+        return output
+
+    def alarm_flags(self, multiplier: float) -> dict[str, pd.Series]:
+        return {turbine: states.ne(0) for turbine, states in self.alarm_states(multiplier).items()}
+
+
 @dataclass(frozen=True)
 class OperatingPoint:
     multiplier: float
@@ -152,6 +259,12 @@ class OperatingPoint:
     #: Which denominator produced the rate (ADR-028). Recorded per point so a
     #: curve cannot be compared against one measured on a different basis.
     observation_basis: str = "row_time"
+    n_persistence_qualified_events: int = 0
+    n_isolated_events: int = 0
+    persistence_qualified_false_alarms_per_turbine_year: float = 0.0
+    persistence_min_samples: int = 3
+    expected_interval_minutes: int = 10
+    observed_turbine_years: float = 0.0
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -161,6 +274,14 @@ class OperatingPoint:
             "n_alarm_events": self.n_alarm_events,
             "n_points": self.n_points,
             "observation_basis": self.observation_basis,
+            "n_persistence_qualified_events": self.n_persistence_qualified_events,
+            "n_isolated_events": self.n_isolated_events,
+            "persistence_qualified_false_alarms_per_turbine_year": (
+                self.persistence_qualified_false_alarms_per_turbine_year
+            ),
+            "persistence_min_samples": self.persistence_min_samples,
+            "expected_interval_minutes": self.expected_interval_minutes,
+            "observed_turbine_years": self.observed_turbine_years,
         }
 
 
@@ -182,12 +303,20 @@ class OperatingCurve:
         )
 
 
-def _rising_edges(flags: pd.Series) -> int:
-    values = flags.to_numpy(dtype=bool)
-    if len(values) == 0:
-        return 0
-    previous = np.concatenate([[False], values[:-1]])
-    return int((values & ~previous).sum())
+def _rising_edges(
+    flags: pd.Series,
+    continuity: TimestampContinuityPolicy | None = None,
+) -> int:
+    """Compatibility name for canonical total episode counting."""
+
+    return len(
+        extract_flag_episodes(
+            flags,
+            turbine="unknown",
+            strategy="unknown",
+            continuity=continuity,
+        )
+    )
 
 
 class ObservationBasis(StrEnum):
@@ -212,14 +341,16 @@ class ObservationBasis(StrEnum):
 def turbine_years(
     flag_map: dict[str, pd.Series],
     basis: ObservationBasis = ObservationBasis.ROW_TIME,
+    continuity: TimestampContinuityPolicy | None = None,
 ) -> float:
     """Observation time in turbine-years under the declared basis."""
+    policy = continuity or TimestampContinuityPolicy()
     total = pd.Timedelta(0)
     for flags in flag_map.values():
         stamps = pd.Series(flags.index)
         if len(stamps) < 2:
             raise ConfigError("Cannot measure observation span from fewer than 2 points")
-        interval = pd.Timedelta(stamps.diff().dropna().median())
+        interval = policy.expected_interval
         if basis is ObservationBasis.ROW_TIME:
             total += interval * len(stamps)
         else:
@@ -231,6 +362,9 @@ def sweep(
     pipeline: DetectionPipeline,
     grid: Sequence[float],
     basis: ObservationBasis = ObservationBasis.ROW_TIME,
+    *,
+    persistence_min_samples: int = 3,
+    continuity: TimestampContinuityPolicy | None = None,
 ) -> OperatingCurve:
     """Sweep the control-limit multiplier and measure false-alarm behaviour.
 
@@ -239,13 +373,26 @@ def sweep(
     """
     if not grid:
         raise ConfigError("Threshold grid is empty")
+    policy = continuity or TimestampContinuityPolicy()
     points: list[OperatingPoint] = []
     for multiplier in sorted(grid):
         flag_map = pipeline.alarm_flags(multiplier)
-        n_events = sum(_rising_edges(flags) for flags in flag_map.values())
+        episodes = [
+            episode
+            for turbine, flags in flag_map.items()
+            for episode in extract_flag_episodes(
+                flags,
+                turbine=turbine,
+                strategy=pipeline.name,
+                min_samples=persistence_min_samples,
+                continuity=policy,
+            )
+        ]
+        n_events = len(episodes)
+        n_persistent = sum(episode.persistence_qualified for episode in episodes)
         n_points = sum(len(flags) for flags in flag_map.values())
         n_alarmed = sum(int(flags.sum()) for flags in flag_map.values())
-        years = turbine_years(flag_map, basis)
+        years = turbine_years(flag_map, basis, policy)
         points.append(
             OperatingPoint(
                 multiplier=float(multiplier),
@@ -254,6 +401,12 @@ def sweep(
                 n_alarm_events=n_events,
                 n_points=n_points,
                 observation_basis=basis.value,
+                n_persistence_qualified_events=n_persistent,
+                n_isolated_events=n_events - n_persistent,
+                persistence_qualified_false_alarms_per_turbine_year=(n_persistent / years),
+                persistence_min_samples=persistence_min_samples,
+                expected_interval_minutes=policy.expected_interval_minutes,
+                observed_turbine_years=years,
             )
         )
     return OperatingCurve(pipeline=pipeline.name, points=tuple(points))

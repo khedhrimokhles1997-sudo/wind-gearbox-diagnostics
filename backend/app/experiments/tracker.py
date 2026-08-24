@@ -35,6 +35,7 @@ class DatasetMetadata(StrictRecord):
     date_range_utc: tuple[datetime | None, datetime | None]
     modelling_span: tuple[date | None, date | None]
     deduplication: dict[str, Any] | None
+    reconstruction: dict[str, Any] | None
 
 
 class SplitMetadata(StrictRecord):
@@ -145,6 +146,8 @@ class ExperimentRecord(StrictRecord):
     environment: VersionStamp
     guards: GuardAttestations
     flags: ExperimentFlagsRecord
+    event_registry: dict[str, Any] | None
+    study_protocol: dict[str, Any] | None
 
     @model_validator(mode="after")
     def _validate(self) -> ExperimentRecord:

@@ -170,11 +170,12 @@ class TestCleaning:
         for name in OPERATION_REGISTRY:
             # ADR-020: the nullify operation refuses to run without its
             # companion drop rule, so it is exercised as the pair.
-            operations = (
-                [name, "drop_missing_any_predictor"]
-                if name == "nullify_impossible_predictor_values"
-                else [name]
-            )
+            if name == "nullify_impossible_predictor_values":
+                operations = [name, "drop_missing_any_predictor"]
+            elif name == "nullify_impossible_target_values":
+                operations = [name, "drop_missing_any_target"]
+            else:
+                operations = [name]
             _, audit = clean(dataset, default_schema(), operations)
             assert len(audit.operations) == len(operations)
             assert audit.operations[0].rule == name
@@ -221,6 +222,33 @@ class TestCleaning:
                 make_dataset(synthetic_frame(days=1)),
                 default_schema(),
                 ["nullify_impossible_predictor_values"],
+            )
+
+    def test_impossible_target_values_are_never_clipped(self):
+        frame = synthetic_frame(days=2)
+        frame.loc[3, "gearbox_oil_temperature"] = 900.0
+        frame.loc[7, "gearbox_bearing_temperature"] = -900.0
+
+        cleaned, audit = clean(
+            make_dataset(frame),
+            default_schema(),
+            ["nullify_impossible_target_values", "drop_missing_any_target"],
+        )
+
+        assert len(cleaned.frame) == len(frame) - 2
+        assert audit.operations[0].detail["by_column"] == {
+            "gearbox_oil_temperature": 1,
+            "gearbox_bearing_temperature": 1,
+        }
+        assert audit.operations[0].detail["handling"] == "set_missing_never_clip"
+        assert audit.operations[1].rows_removed == 2
+
+    def test_target_nullification_requires_subsequent_drop(self):
+        with pytest.raises(ConfigError):
+            clean(
+                make_dataset(synthetic_frame(days=1)),
+                default_schema(),
+                ["nullify_impossible_target_values"],
             )
 
 

@@ -135,6 +135,21 @@ def _impossible_predictor_cells(
     return masks
 
 
+def _impossible_target_cells(frame: pd.DataFrame, schema: CanonicalSchema) -> dict[str, pd.Series]:
+    """Per-target masks for observations outside explicit plausibility bounds."""
+
+    masks: dict[str, pd.Series] = {}
+    for variable in schema.by_role(VariableRole.TARGET):
+        if variable.plausible_range is None or variable.name not in frame.columns:
+            continue
+        low, high = variable.plausible_range
+        values = pd.to_numeric(frame[variable.name], errors="coerce")
+        outside = (values < low) | (values > high)
+        if bool(outside.any()):
+            masks[variable.name] = outside
+    return masks
+
+
 def impossible_predictor_rows(frame: pd.DataFrame, schema: CanonicalSchema) -> pd.Series:
     """Row mask: at least one predictor value the schema declares impossible."""
     mask = pd.Series(False, index=frame.index)
@@ -167,6 +182,34 @@ def nullify_impossible_predictor_values(
     }
 
 
+def nullify_impossible_target_values(
+    frame: pd.DataFrame, schema: CanonicalSchema
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Make impossible thermal targets missing; never clip or retain them.
+
+    The original values are reported by :mod:`app.data.target_quality` and the
+    immutable source file remains in the dataset provenance chain. The
+    multi-output headline model subsequently drops rows missing either target.
+    """
+
+    cells = _impossible_target_cells(frame, schema)
+    if not cells:
+        return frame, {}
+    cleaned = frame.copy()
+    by_column: dict[str, int] = {}
+    rows = pd.Series(False, index=frame.index)
+    for column, outside in cells.items():
+        by_column[column] = int(outside.sum())
+        rows |= outside
+        cleaned.loc[outside, column] = float("nan")
+    return cleaned, {
+        "rows_affected": int(rows.sum()),
+        "values_nullified": int(sum(by_column.values())),
+        "by_column": by_column,
+        "handling": "set_missing_never_clip",
+    }
+
+
 #: The only operations that may alter data. Each carries its audit reason.
 OPERATION_REGISTRY: dict[str, CleaningOperation] = {
     "drop_unparseable_timestamps": CleaningOperation(
@@ -195,6 +238,12 @@ OPERATION_REGISTRY: dict[str, CleaningOperation] = {
         "set to missing so the row is dropped with an audit trail (ADR-020)",
         nullify_impossible_predictor_values,
     ),
+    "nullify_impossible_target_values": CleaningOperation(
+        "nullify_impossible_target_values",
+        "Thermal target outside its explicit plausibility bounds; set to missing "
+        "without clipping so it cannot enter fitting or evaluation",
+        nullify_impossible_target_values,
+    ),
 }
 
 
@@ -215,6 +264,12 @@ def clean(
             raise ConfigError(
                 "nullify_impossible_predictor_values requires "
                 "drop_missing_any_predictor after it (ADR-020)"
+            )
+    if "nullify_impossible_target_values" in operations:
+        index = operations.index("nullify_impossible_target_values")
+        if "drop_missing_any_target" not in operations[index + 1 :]:
+            raise ConfigError(
+                "nullify_impossible_target_values requires drop_missing_any_target after it"
             )
 
     frame = dataset.frame

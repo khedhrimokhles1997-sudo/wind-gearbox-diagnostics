@@ -32,6 +32,33 @@ uv run pytest
 A fresh machine must reach a green test suite with exactly those commands
 (PROJECT.md §7).
 
+## Kelmarsh 2022-2024 multi-event V2
+
+The additive V2 profile keeps the legacy 2016-2021 workflow available while
+running the two frozen thermal targets over 2022-2024. It reconstructs sparse
+repeated timestamps, trains and validates only on 2022, monitors 2023-2024,
+builds a status-derived CASE/MILESTONE registry, and writes multi-event,
+false-alarm, FMEA-v1, pressure, particle, and auxiliary-signal reports.
+
+From the repository root:
+
+```bash
+cd backend
+uv run python ../scripts/run_kelmarsh_2022_2024_v2.py \
+  --downloads /path/to/DATA \
+  --approved-by "Name YYYY-MM-DD"
+```
+
+The 18 turbine-data and 18 status files must be inside the three year folders
+named in `configs/kelmarsh_2022_2024_v2.yaml`. Citable runs refuse tracked
+uncommitted changes. Results are written to
+`artifacts/kelmarsh_2022_2024_v2/EXP-*/` and
+`outputs/kelmarsh_2022_2024/v2/`.
+
+V3 is intentionally conditional. It is not created unless one of both audited
+oil-pressure channels reaches `VALIDATED_FOR_MODEL_TARGET`; no scale factor is
+guessed from event behaviour.
+
 ## Quality gates (all must pass; CI enforces on every push/PR)
 
 ```bash

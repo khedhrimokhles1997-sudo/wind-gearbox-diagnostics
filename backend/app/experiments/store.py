@@ -191,4 +191,11 @@ def _upgrade_legacy_payload(payload: dict[str, Any]) -> dict[str, Any]:
                 "recorded_before_adr_039": True,
             },
         }
+    dataset = payload.get("dataset")
+    if isinstance(dataset, dict) and "reconstruction" not in dataset:
+        payload = {**payload, "dataset": {**dataset, "reconstruction": None}}
+    if "event_registry" not in payload:
+        payload = {**payload, "event_registry": None}
+    if "study_protocol" not in payload:
+        payload = {**payload, "study_protocol": None}
     return payload

@@ -232,3 +232,25 @@ def default_schema() -> CanonicalSchema:
         ),
     )
     return CanonicalSchema(schema_version=SCHEMA_VERSION, variables=variables)
+
+
+def kelmarsh_v2_schema() -> CanonicalSchema:
+    """Versioned 2022-2024 two-thermal-target schema.
+
+    V2 intentionally retains the legacy variable set and physical bounds. The
+    version bump records the new reconstruction and target-quality contract
+    without altering the legacy 1.3.0 schema used by EVENT-001 reproduction.
+    """
+
+    legacy = default_schema()
+    return CanonicalSchema(schema_version="2.0.0", variables=legacy.variables)
+
+
+def schema_for_version(version: str) -> CanonicalSchema:
+    """Resolve a stored schema version without changing legacy defaults."""
+
+    if version == SCHEMA_VERSION:
+        return default_schema()
+    if version == "2.0.0":
+        return kelmarsh_v2_schema()
+    raise SchemaError("Unsupported stored schema version", schema_version=version)

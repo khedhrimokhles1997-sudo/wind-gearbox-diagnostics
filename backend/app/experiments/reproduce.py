@@ -25,7 +25,8 @@ from app.core.errors import ConfigError
 from app.core.versioning import capture_library_versions
 from app.data.healthy_state import ExclusionWindow
 from app.data.mapping import ColumnMapping
-from app.data.schema import default_schema
+from app.data.reconstruction import SparseRowReconstructionConfig
+from app.data.schema import SCHEMA_VERSION, schema_for_version
 from app.data.splitting import ExperimentFlags, SplitSpec, SplitStrategy
 from app.experiments.runner import PipelineInputs, run_pipeline
 from app.experiments.store import ArtifactStore
@@ -123,7 +124,7 @@ def _environment_warnings(record: ExperimentRecord) -> list[str]:
         installed = current.get(library)
         if installed != stored_version:
             warnings.append(f"{library}: stored {stored_version}, installed {installed}")
-    current_schema = default_schema().schema_version
+    current_schema = SCHEMA_VERSION
     if record.schema_version != current_schema:
         warnings.append(f"schema_version: stored {record.schema_version}, current {current_schema}")
     return warnings
@@ -135,7 +136,7 @@ def _config_from_record(record: ExperimentRecord) -> AppConfig:
 
 
 def _inputs_from_record(record: ExperimentRecord) -> PipelineInputs:
-    schema = default_schema()
+    schema = schema_for_version(record.schema_version)
     mapping = ColumnMapping.model_validate(record.mapping)
     return PipelineInputs(
         schema=schema,
@@ -150,6 +151,15 @@ def _inputs_from_record(record: ExperimentRecord) -> PipelineInputs:
         maintenance_windows=_windows(record.exclusions.maintenance),
         modelling_span=record.dataset.modelling_span,
         seeds=dict(record.seeds),
+        reconstruction=(
+            None
+            if record.dataset.reconstruction is None
+            else SparseRowReconstructionConfig.model_validate(
+                record.dataset.reconstruction["policy"]
+            )
+        ),
+        event_registry_metadata=record.event_registry,
+        study_protocol=record.study_protocol,
     )
 
 

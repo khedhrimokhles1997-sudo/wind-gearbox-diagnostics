@@ -204,12 +204,12 @@ def load_mapping(path: Path, schema: CanonicalSchema) -> ColumnMapping:
 
     _validate_against_schema(mapping, schema, path)
 
-    if mapping.is_outdated():
+    if mapping.is_outdated(schema.schema_version):
         _logger.warning(
             "Mapping was written for schema %s but current schema is %s; "
             "review before use (PROJECT.md §8)",
             mapping.schema_version,
-            SCHEMA_VERSION,
+            schema.schema_version,
         )
     return mapping
 
