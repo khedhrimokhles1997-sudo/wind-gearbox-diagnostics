@@ -140,13 +140,20 @@ def write_multi_event_figures(
     ewma_streams: tuple[EwmaSeries, ...],
     episodes: list[AlarmEpisode],
     directory: Path,
+    *,
+    include_secondary_detection: bool = False,
 ) -> tuple[Path, ...]:
-    """Write one figure per predeclared core RQ3 case."""
+    """Write consistent figures for core cases and, when locked, all eligible cases."""
 
     directory.mkdir(parents=True, exist_ok=True)
     paths: list[Path] = []
     for case in registry.cases:
-        if case.case_role != "core_rq3":
+        selected = (
+            case.eligible_for_detection
+            if include_secondary_detection
+            else (case.case_role == "core_rq3")
+        )
+        if not selected:
             continue
         safe_id = re.sub(r"[^A-Za-z0-9_.-]+", "_", case.case_id)
         path = directory / f"{safe_id}_thermal_timeline.png"

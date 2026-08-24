@@ -1,0 +1,96 @@
+protocol_version: 1.0.0
+study_id: kelmarsh-2022-2024-final-results
+experiment_id: EXP-20260824-002
+
+chronology:
+  train_start: 2022-01-01
+  train_end: 2022-10-01
+  validation_end: 2023-01-01
+  monitoring_end: 2025-01-01
+  inner_train_holdout_fraction: 0.20
+
+features:
+  targets:
+    - gearbox_bearing_temperature
+    - gearbox_oil_temperature
+  predictors:
+    - active_power
+    - ambient_temperature
+    - generator_speed
+    - nacelle_temperature
+    - pitch_angle
+    - rotor_speed
+    - wind_speed
+
+descriptive_audit:
+  # These rules classify evidence; they do not change the model or detector.
+  condition_quantile_bins: 5
+  extreme_normalized_residual_absolute: 3.0
+  minimum_condition_bin_rows: 100
+  serial_lags_samples: [1, 2, 3, 6, 12]
+  nbm_adequacy:
+    strong_validation_r2: 0.80
+    strong_xgb_rmse_improvement_fraction: 0.05
+    strong_validation_train_rmse_ratio_max: 1.50
+    strong_minimum_turbine_r2: 0.30
+    strong_extreme_frequency_max: 0.10
+    acceptable_validation_r2: 0.50
+    acceptable_validation_train_rmse_ratio_max: 2.50
+    acceptable_positive_turbines_required: 4
+  k4_cleaning_impact:
+    critical_observable_fraction_below: 0.50
+    material_observable_fraction_below: 0.80
+    minor_observable_fraction_below: 0.95
+  redundancy:
+    very_high_absolute_correlation: 0.90
+    high_absolute_correlation: 0.75
+    moderate_absolute_correlation: 0.50
+  dominance_fraction: 0.50
+
+frozen_detection:
+  ewma_lambda: 0.2
+  control_limit_sigma: 3.0
+  control_limit_formulation: steady_state
+  gap_handling: reset
+  expected_interval_minutes: 10
+  timestamp_tolerance_seconds: 0
+  persistence_min_samples: 3
+  independent_definition: 1-of-2 union
+  coordinated_definition: same-direction 2-of-2
+
+matched_false_alarm:
+  selection_mode: lowest_nonzero_common_total_episode_burden
+  metric: total_alarm_episodes_per_turbine_year
+  observation_basis: row_time
+  tolerance_fraction: 0.05
+  multiplier_grid:
+    start: 2.0
+    stop: 12.0
+    fine_step_until: 6.0
+    fine_step: 0.25
+    coarse_step: 0.5
+
+sensitivity:
+  # Only grids already committed in sensitivity.py / run_matched_fpr_sweep.py.
+  one_factor_at_a_time: true
+  ewma_lambda: [0.1, 0.2, 0.3]
+  control_limit_sigma: [2.0, 3.0, 4.0]
+  gap_handling: [continuous, reset]
+  persistence_min_samples_preregistered: [2, 3, 6]
+  persistence_min_samples_posthoc_adr031: [5, 10, 12, 20]
+  headline_configuration_remains_fixed: true
+
+pressure:
+  representation: NONE
+  selected_channel: NONE
+  v3_recommendation: NO
+  decision_sha256: 898040c55f1b8cddf7444cd462c5f0502dd7f0117d342f321c4578eb1c026239
+
+quality_gates:
+  coverage_minimum_percent: 93
+  commands:
+    - ruff check app ../scripts
+    - ruff format --check app ../scripts
+    - mypy
+    - lint-imports
+    - pytest
