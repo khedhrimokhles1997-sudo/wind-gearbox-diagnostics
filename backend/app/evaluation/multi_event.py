@@ -220,8 +220,8 @@ def evaluate_multi_event_cases(
             stream=COORDINATED_STRATEGY,
             lookback_days=max(sensitivity_window_days),
         )
-        first = coordinated or min(
-            (item for item in (oil, bearing) if item is not None),
+        first = min(
+            (item for item in (oil, bearing, coordinated) if item is not None),
             key=lambda item: _utc(item.episode_start),
             default=None,
         )
@@ -246,12 +246,7 @@ def evaluate_multi_event_cases(
         else:
             caveat = "No material timestamp-coverage caveat."
             status = "INTERPRETABLE_TEMPORAL_ASSOCIATION_ONLY"
-        if first is None:
-            direction = "none"
-        elif coordinated is not None:
-            direction = "high" if coordinated.direction > 0 else "low"
-        else:
-            direction = "high" if first.direction > 0 else "low"
+        direction = "none" if first is None else "high" if first.direction > 0 else "low"
         results.append(
             EventDetectionResult(
                 case_id=case.case_id,

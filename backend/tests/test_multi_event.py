@@ -119,3 +119,14 @@ def test_narrow_association_uses_any_qualifying_episode_not_earliest_30_day_epis
     assert detection.associated_pre_event_7d
     assert detection.associated_pre_event_14d
     assert detection.associated_pre_event_30d
+
+
+def test_lead_lag_uses_earliest_qualifying_stream_not_coordinated_priority():
+    episodes = [
+        _episode("gearbox_oil_temperature", "2023-02-10", direction=1),
+        _episode("coordinated_same_direction", "2023-02-15", direction=-1),
+    ]
+    result = evaluate_multi_event_cases(_registry(), _residuals(), episodes)
+    detection = result.detection_results[0]
+    assert detection.lead_lag_days == -7.0
+    assert detection.direction == "high"
