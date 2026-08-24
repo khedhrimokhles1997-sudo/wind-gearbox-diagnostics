@@ -48,17 +48,20 @@
 
 ## Completion record
 
-- Ending implementation commit: recorded after the verified commit is created.
-- Files changed: 42 tracked implementation/configuration/test/documentation files
-  before the completion-record update; generated results remain reproducible
-  untracked artifacts.
-- Tests added: 32 explicit V2 regression tests across reconstruction, target
+- Ending verified code commit: `23af7aef173de60d5b393623e8b0e952f7fa5878`.
+  The final documentation-only closure commit is reported in the handoff because
+  a commit cannot record its own hash in its committed contents.
+- Files changed: 46 tracked implementation/configuration/test/documentation files;
+  30 generated result files remain reproducible untracked artifacts.
+- Tests added: 34 explicit V2 regression tests across reconstruction, target
   quality, status parsing, registry, continuity/episodes, false alarms,
   multi-event evaluation, FMEA states/gating, signal feasibility, figures,
   end-to-end chronology, and monitoring-leakage isolation.
-- Tests passed before citable execution: 604 passed, 0 failed, 0 skipped.
-- Coverage: 93.14% (required gate: 93%).
+- Tests passed after final event-association correction: 606 passed, 0 failed,
+  0 skipped.
+- Coverage: 93.22% (required gate: 93%).
 - Static gates: Ruff lint passed; Ruff formatting passed; strict mypy passed
-  across 66 application modules; import-linter contract passed.
+  across 67 source files; import-linter contract passed across 66 application
+  modules and 187 dependencies.
 - Configuration versions: V2 profile 2.0.0; V2 mapping/schema 2.0.0; event
   registry 1.0.0
