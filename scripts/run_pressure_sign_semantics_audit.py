@@ -146,7 +146,7 @@ def _annotate_status(
         total_events += len(events)
         group_index = output.index[output[TURBINE_COLUMN].eq(turbine)]
         ordered = output.loc[group_index].sort_values(TIMESTAMP_COLUMN)
-        stamps = pd.to_datetime(ordered[TIMESTAMP_COLUMN], utc=True).to_numpy()
+        stamps = pd.to_datetime(ordered[TIMESTAMP_COLUMN], utc=True).astype("int64").to_numpy()
         difference = np.zeros(len(stamps) + 1, dtype=np.int64)
         for event in events:
             if event.status not in (StatusValue.STOP, StatusValue.WARNING):
@@ -155,8 +155,8 @@ def _annotate_status(
             if event.end_utc is None:
                 open_ended += 1
                 continue
-            start = int(np.searchsorted(stamps, event.start_utc.to_datetime64(), side="left"))
-            end = int(np.searchsorted(stamps, event.end_utc.to_datetime64(), side="right"))
+            start = int(np.searchsorted(stamps, event.start_utc.value, side="left"))
+            end = int(np.searchsorted(stamps, event.end_utc.value, side="right"))
             if start < end:
                 difference[start] += 1
                 difference[end] -= 1
