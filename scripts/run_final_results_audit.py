@@ -114,6 +114,25 @@ def write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
         writer.writerows(rows)
 
 
+def markdown_table(frame: pd.DataFrame) -> str:
+    """Render a compact GFM table without pandas' optional tabulate dependency."""
+
+    def cell(value: Any) -> str:
+        if isinstance(value, (dict, list, tuple)):
+            value = json.dumps(value, default=str)
+        if pd.isna(value):
+            return ""
+        return str(value).replace("|", "\\|").replace("\n", " ")
+
+    columns = [cell(column) for column in frame.columns]
+    lines = ["| " + " | ".join(columns) + " |", "| " + " | ".join("---" for _ in columns) + " |"]
+    lines.extend(
+        "| " + " | ".join(cell(value) for value in row) + " |"
+        for row in frame.itertuples(index=False, name=None)
+    )
+    return "\n".join(lines)
+
+
 def audit_event(path: Path, event: str, **details: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"timestamp_utc": utc_now(), "event": event, **details}
@@ -1470,7 +1489,7 @@ def monitoring(args: argparse.Namespace) -> int:
             }
         )
     write_rows(output / "seven_case_master_table.csv", case_rows)
-    table_md = pd.DataFrame(case_rows).to_markdown(index=False)
+    table_md = markdown_table(pd.DataFrame(case_rows))
     (output / "seven_case_master_table.md").write_text(
         "# Seven-case master table\n\n" + table_md + "\n", encoding="utf-8"
     )
@@ -1539,7 +1558,7 @@ def monitoring(args: argparse.Namespace) -> int:
     nbm = json.loads((output / "nbm_adequacy_summary.json").read_text(encoding="utf-8"))
     (output / "chapter4_rq1_results.md").write_text(
         "# Chapter 4 RQ1 evidence package\n\n"
-        + pd.DataFrame(rq1_rows).to_markdown(index=False)
+        + markdown_table(pd.DataFrame(rq1_rows))
         + "\n\nProvisional answer: the NBM represents healthy thermal behaviour to the extent indicated by the separate target verdicts, with turbine, seasonal and serial-dependence limitations retained.\n",
         encoding="utf-8",
     )
@@ -1572,7 +1591,7 @@ def monitoring(args: argparse.Namespace) -> int:
     write_rows(output / "chapter4_rq2_results.csv", rq2_rows)
     (output / "chapter4_rq2_results.md").write_text(
         "# Chapter 4 RQ2 evidence package\n\n"
-        + pd.DataFrame(rq2_rows).to_markdown(index=False)
+        + markdown_table(pd.DataFrame(rq2_rows))
         + f"\n\nRQ2_EVIDENCE: **{rq2_conclusion}**. The conclusion follows the frozen matched-total-burden comparison; persistence, isolated excursions, prespecified robustness and residual redundancy remain explicit.\n",
         encoding="utf-8",
     )
@@ -1592,7 +1611,7 @@ def monitoring(args: argparse.Namespace) -> int:
     )
     (output / "chapter4_rq3_case_results.md").write_text(
         "# Chapter 4 RQ3 multi-event evidence package\n\n"
-        + pd.DataFrame(eligible_rows).to_markdown(index=False)
+        + markdown_table(pd.DataFrame(eligible_rows))
         + f"\n\nRQ3_EVIDENCE: **{rq3}**. {detected}/4 detection-eligible cases have a temporally associated pre-event detection within 30 days. FMEA states are candidate-mechanism support grades, not mechanism-level diagnostic accuracy; abstention is a valid result.\n",
         encoding="utf-8",
     )
@@ -1639,7 +1658,7 @@ def monitoring(args: argparse.Namespace) -> int:
     write_rows(output / "results_figure_inventory.csv", figures)
     (output / "results_figure_inventory.md").write_text(
         "# Thesis-ready results figure inventory\n\n"
-        + pd.DataFrame(figures).to_markdown(index=False)
+        + markdown_table(pd.DataFrame(figures))
         + "\n",
         encoding="utf-8",
     )
@@ -1756,7 +1775,7 @@ def monitoring(args: argparse.Namespace) -> int:
     ]
     (output / "chapter5_discussion_evidence_matrix.md").write_text(
         "# Chapter 5 discussion evidence matrix\n\n"
-        + pd.DataFrame(matrix_rows).to_markdown(index=False)
+        + markdown_table(pd.DataFrame(matrix_rows))
         + "\n",
         encoding="utf-8",
     )
@@ -1794,9 +1813,9 @@ def monitoring(args: argparse.Namespace) -> int:
     json_dump(output / "examiner_readiness_assessment.json", readiness)
     (output / "examiner_readiness_assessment.md").write_text(
         "# Examiner-style readiness assessment\n\n"
-        + pd.DataFrame(
-            [{"criterion": key, "score": value} for key, value in scores.items()]
-        ).to_markdown(index=False)
+        + markdown_table(
+            pd.DataFrame([{"criterion": key, "score": value} for key, value in scores.items()])
+        )
         + "\n\nREADY_FOR_CHAPTER_4: **YES**\n\nREADY_FOR_CHAPTER_5: **YES**\n\nNo genuine critical blocker remains. The limitations in the JSON assessment must be carried into both chapters.\n",
         encoding="utf-8",
     )
@@ -1825,17 +1844,19 @@ def monitoring(args: argparse.Namespace) -> int:
     (output / "final_executive_summary.md").write_text(
         "# Final executive summary\n\n"
         + f"K4_CLEANING_IMPACT: **{summary['k4_cleaning_impact']}**  \nOil NBM: **{summary['oil_nbm_adequacy']}**  \nBearing NBM: **{summary['bearing_nbm_adequacy']}**  \nFalse-alarm source labels: **{', '.join(summary['false_alarm_sources'])}**  \nSIGNAL_REDUNDANCY: **{summary['signal_redundancy']}**  \nRQ2_ROBUSTNESS: **{summary['rq2_robustness']}**  \nFreeze SHA-256: `{digest}`  \nRQ2: **{rq2_conclusion}**  \nRQ3: **{rq3}**  \nChapter 4 ready: **YES**  \nChapter 5 ready: **YES**\n\n"
-        + pd.DataFrame(eligible_rows)[
-            [
-                "case_id",
-                "claim",
-                "association_7d",
-                "association_14d",
-                "association_30d",
-                "fmea_outcome",
-                "main_evidential_limitation",
+        + markdown_table(
+            pd.DataFrame(eligible_rows)[
+                [
+                    "case_id",
+                    "claim",
+                    "association_7d",
+                    "association_14d",
+                    "association_30d",
+                    "fmea_outcome",
+                    "main_evidential_limitation",
+                ]
             ]
-        ].to_markdown(index=False)
+        )
         + "\n",
         encoding="utf-8",
     )
