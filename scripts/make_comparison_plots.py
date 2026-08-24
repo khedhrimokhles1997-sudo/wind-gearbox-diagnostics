@@ -334,7 +334,12 @@ def plot_regime_split(split: dict[str, Any], out: Path) -> None:
     handles = [
         plt.Line2D([], [], marker="o", ls="none", color="#3A3A3A", label="in regime"),
         plt.Line2D(
-            [], [], marker="^", ls="none", color="#3A3A3A", markerfacecolor="none",
+            [],
+            [],
+            marker="^",
+            ls="none",
+            color="#3A3A3A",
+            markerfacecolor="none",
             label="out of regime",
         ),
     ]

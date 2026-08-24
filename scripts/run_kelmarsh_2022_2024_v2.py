@@ -225,9 +225,7 @@ def _app_config(profile: dict[str, Any]) -> AppConfig:
         model=ModelConfig(
             seed=seeds["model"],
             tuning=TuningConfig(
-                inner_holdout_fraction=profile["chronology"][
-                    "inner_train_holdout_fraction"
-                ]
+                inner_holdout_fraction=profile["chronology"]["inner_train_holdout_fraction"]
             ),
         ),
         residual=ResidualConfig(
@@ -277,9 +275,7 @@ def _pipeline_inputs(
         raise SystemExit("V2 mapping targets disagree with the frozen profile")
 
     status_paths = _status_paths(downloads, profile)
-    faults, alarms, maintenance, status_stats = _status_and_registry_windows(
-        status_paths, registry
-    )
+    faults, alarms, maintenance, status_stats = _status_and_registry_windows(status_paths, registry)
     chronology = profile["chronology"]
     reconstruction = profile["dataset"]["reconstruction"]
     registry_metadata = {
@@ -325,8 +321,7 @@ def _pipeline_inputs(
             modelling_span=(date(2022, 1, 1), date(2024, 12, 31)),
             seeds={"plotting": profile["seeds"]["plotting"]},
             supplier_note=(
-                "Kelmarsh 2022-2024 V2 frozen implementation profile; approved by "
-                + approved_by
+                "Kelmarsh 2022-2024 V2 frozen implementation profile; approved by " + approved_by
             ),
             reconstruction=SparseRowReconstructionConfig.model_validate(reconstruction),
             event_registry_metadata=registry_metadata,
@@ -387,9 +382,7 @@ def _write_alarm_episodes(
         continuity=continuity,
     )
     for pipeline in pipelines:
-        for turbine, states in pipeline.alarm_states(
-            config.detection.control_limit_sigma
-        ).items():
+        for turbine, states in pipeline.alarm_states(config.detection.control_limit_sigma).items():
             episodes.extend(
                 extract_state_episodes(
                     turbine=turbine,
@@ -422,13 +415,10 @@ def _write_data_quality(
 ) -> tuple[Path, Path]:
     stamps = result.cleaned.frame["timestamp"]
     usable = {
-        str(year): int(count)
-        for year, count in stamps.dt.year.value_counts().sort_index().items()
+        str(year): int(count) for year, count in stamps.dt.year.value_counts().sort_index().items()
     }
     reconstruction = (
-        None
-        if result.cleaned.reconstruction is None
-        else result.cleaned.reconstruction.as_dict()
+        None if result.cleaned.reconstruction is None else result.cleaned.reconstruction.as_dict()
     )
     payload = {
         "usable_canonical_rows_by_year": usable,
@@ -502,9 +492,7 @@ def main() -> int:
         load_event_selection_profile(EVENT_SELECTION_PATH), status_paths
     )
     write_event_registry(registry, args.outputs)
-    inputs, status_stats = _pipeline_inputs(
-        args.downloads, profile, registry, args.approved_by
-    )
+    inputs, status_stats = _pipeline_inputs(args.downloads, profile, registry, args.approved_by)
     config = _app_config(profile)
     assert_reproducible_code_state(inputs.schema.schema_version, allow_dirty=args.allow_dirty)
     experiment_id, result = run_experiment(config, inputs, ArtifactStore(args.artifacts))
@@ -524,9 +512,7 @@ def main() -> int:
     false_alarm = evaluate_common_burden_false_alarms(
         validation_pipelines,
         multiplier_grid=_multiplier_grid(profile),
-        tolerance_fraction=profile["false_alarm"][
-            "threshold_matching_tolerance_fraction"
-        ],
+        tolerance_fraction=profile["false_alarm"]["threshold_matching_tolerance_fraction"],
         persistence_min_samples=config.detection.persistence_min_samples,
         continuity=continuity,
         observation_basis=ObservationBasis.ROW_TIME,
@@ -543,9 +529,7 @@ def main() -> int:
         result.residuals["test"].data,
         list(monitoring_episodes),
         headline_window_days=profile["event_association"]["headline_window_days"],
-        sensitivity_window_days=tuple(
-            profile["event_association"]["sensitivity_window_days"]
-        ),
+        sensitivity_window_days=tuple(profile["event_association"]["sensitivity_window_days"]),
         expected_interval_minutes=config.detection.expected_interval_minutes,
     )
     write_multi_event_evaluation(multi_event, args.outputs)
@@ -589,9 +573,7 @@ def main() -> int:
     )
     particle_report = audit_particle_channels(audit_dataset, registry)
     auxiliary_quality = audit_auxiliary_channels(audit_dataset)
-    signal_reconstruction = tuple(
-        item.as_dict() for item in audit_dataset.reconstruction_reports
-    )
+    signal_reconstruction = tuple(item.as_dict() for item in audit_dataset.reconstruction_reports)
     for directory in (args.outputs, experiment_directory):
         write_pressure_report(pressure_report, directory)
         write_particle_report(particle_report, directory)

@@ -209,9 +209,7 @@ def _overlapping(
     return [
         i
         for i in interpretations
-        if i.episode.turbine == turbine
-        and i.episode.start_utc <= hi
-        and i.episode.end_utc >= lo
+        if i.episode.turbine == turbine and i.episode.start_utc <= hi and i.episode.end_utc >= lo
     ]
 
 
@@ -269,9 +267,7 @@ def main() -> int:
     results: list[dict[str, Any]] = []
     for class_name, spec in CLASSES.items():
         for amplitude in AMPLITUDES_C:
-            injected = _inject(
-                validation, windows, spec["channels"], amplitude, spec["sign"]
-            )
+            injected = _inject(validation, windows, spec["channels"], amplitude, spec["sign"])
             interpretations = _episodes_for(
                 injected, standardizer, normalizer, detector, kb, min_samples
             )
@@ -310,9 +306,7 @@ def main() -> int:
                         "recovered": recovered,
                         "delay_samples_from_window_start": delay,
                         "episode_signatures_in_window": [list(s) for s in signatures],
-                        "background_signatures_in_window": [
-                            list(s) for s in background[turbine]
-                        ],
+                        "background_signatures_in_window": [list(s) for s in background[turbine]],
                         "new_unintended_rules": cross_talk,
                     }
                 )
@@ -341,10 +335,7 @@ def main() -> int:
         for class_name in CLASSES
     }
     cross_talk_counts = (
-        frame[frame["new_unintended_rules"].map(len) > 0]
-        .groupby("class")
-        .size()
-        .to_dict()
+        frame[frame["new_unintended_rules"].map(len) > 0].groupby("class").size().to_dict()
     )
 
     output = {

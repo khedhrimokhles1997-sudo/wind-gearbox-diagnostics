@@ -440,7 +440,11 @@ def plot_fleet_coherence(eda: dict[str, Any], out: Path) -> None:
     )
     for yi, mean in zip(y, means, strict=True):
         ax.annotate(
-            f"{mean:.3f}", (mean, yi), textcoords="offset points", xytext=(-6, 6), fontsize=7,
+            f"{mean:.3f}",
+            (mean, yi),
+            textcoords="offset points",
+            xytext=(-6, 6),
+            fontsize=7,
             ha="right",
         )
     ax.set_yticks(y)
@@ -552,13 +556,19 @@ def plot_attrition(
     y = np.arange(len(stages) + 1)[::-1]
     rows_before = cleaning["operations"][0]["rows_before"]
     ax_clean.barh(y[0], rows_before, color="#6B7D82", alpha=0.75, height=0.55)
-    ax_clean.annotate(f"{rows_before:,}", (rows_before, y[0]), xytext=(4, -3),
-                      textcoords="offset points", fontsize=8)
+    ax_clean.annotate(
+        f"{rows_before:,}",
+        (rows_before, y[0]),
+        xytext=(4, -3),
+        textcoords="offset points",
+        fontsize=8,
+    )
     for yi, (_rule, after, note) in zip(y[1:], stages, strict=True):
         ax_clean.barh(yi, after, color="#0B6672", alpha=0.85, height=0.55)
         label = f"{after:,}" + (f"   {note}" if note else "")
-        ax_clean.annotate(label, (after, yi), xytext=(4, -3), textcoords="offset points",
-                          fontsize=8)
+        ax_clean.annotate(
+            label, (after, yi), xytext=(4, -3), textcoords="offset points", fontsize=8
+        )
     ax_clean.set_yticks(y)
     ax_clean.set_yticklabels(
         ["source rows (36 files)"] + [f"after {rule}" for rule, _, _ in stages], fontsize=8
@@ -592,8 +602,9 @@ def plot_attrition(
         y2_positions.append(pos)
         if value is not None:
             ax_healthy.barh(pos, value, color=color, alpha=0.85, height=0.55)
-            ax_healthy.annotate(f"{value:,}", (value, pos), xytext=(4, -3),
-                                textcoords="offset points", fontsize=8)
+            ax_healthy.annotate(
+                f"{value:,}", (value, pos), xytext=(4, -3), textcoords="offset points", fontsize=8
+            )
     ax_healthy.set_yticks(y2_positions)
     ax_healthy.set_yticklabels(labels2, fontsize=8)
     ax_healthy.set_xlim(0, healthy["total"] * 1.3)
@@ -630,8 +641,12 @@ def plot_status_vocabulary(vocab: dict[str, Any], out: Path) -> None:
     rows = vocab["status_vocabulary"]["per_turbine_year"]
     years = sorted({r["year_folder"].split("_")[2] for r in rows})
     tiers = ("Informational", "Warning", "Stop", "Communication")
-    tier_colors = {"Informational": "#6B7D82", "Warning": "#8A5606",
-                   "Stop": "#8E2727", "Communication": "#4C7A8A"}
+    tier_colors = {
+        "Informational": "#6B7D82",
+        "Warning": "#8A5606",
+        "Stop": "#8E2727",
+        "Communication": "#4C7A8A",
+    }
     counts = {tier: [] for tier in tiers}
     for year in years:
         year_rows = [r for r in rows if r["year_folder"].split("_")[2] == year]
@@ -720,11 +735,15 @@ def main() -> int:
 
     manifest = {
         "inputs": {
-            "eda": {"path": str(eda_path.relative_to(REPO_ROOT)),
-                    "generated_at_utc": eda["generated_at_utc"],
-                    "mapping_hash": eda["mapping_hash"]},
-            "status_vocabulary": {"path": str(vocab_path.relative_to(REPO_ROOT)),
-                                  "generated_at_utc": vocab["generated_at_utc"]},
+            "eda": {
+                "path": str(eda_path.relative_to(REPO_ROOT)),
+                "generated_at_utc": eda["generated_at_utc"],
+                "mapping_hash": eda["mapping_hash"],
+            },
+            "status_vocabulary": {
+                "path": str(vocab_path.relative_to(REPO_ROOT)),
+                "generated_at_utc": vocab["generated_at_utc"],
+            },
             "experiment": experiment,
             "experiment_files": ["split.json", "cleaning_audit.json", "healthy_state_report.json"],
         },
