@@ -1,0 +1,80 @@
+# Pre-event pressure representation audit. Selection uses only frozen 2022
+# TRAIN/VALIDATION evidence; 2023-2024 files are inaccessible to the decision
+# function and may be loaded only after this decision is written and hashed.
+audit_version: 1.0.0
+parent_profile: kelmarsh_2022_2024_v2.yaml
+parent_experiment: EXP-20260824-002
+
+chronology:
+  train_end: 2022-10-01
+  validation_end: 2023-01-01
+  inner_train_holdout_fraction: 0.20
+
+channels:
+  inlet:
+    raw_name: Gear oil inlet pressure (bar)
+    internal_name: gear_oil_inlet_pressure
+  pump:
+    raw_name: Gear oil pump pressure (bar)
+    internal_name: gear_oil_pump_pressure
+
+representations: [RAW, ABS, POSITIVE_ONLY]
+channel_selection: highest_2022_validation_r2_among_scientifically_accepted_representations
+
+transition_analysis:
+  context_samples_each_side: 12
+  expected_interval_minutes: 10
+  substantial_jump_reduction_fraction: 0.50
+  sentinel_rounding_resolution: 1.0
+  sentinel_cluster_tolerance: 2.0
+  sentinel_minimum_absolute_magnitude: 10.0
+  sentinel_cluster_fraction: 0.50
+
+decision_rule:
+  minimum_negative_observations: 50
+  minimum_turbines_with_negatives: 2
+  minimum_abs_continuity_restoration_fraction: 0.60
+  minimum_eligible_turbine_manifolds: 2
+  minimum_stable_manifold_fraction: 0.67
+  manifold_minimum_bin_correlation: 0.80
+  manifold_maximum_normalized_mae: 0.25
+  maximum_companion_correlation_loss: 0.05
+  minimum_validation_r2: 0.30
+  maximum_extreme_frequency_ratio_vs_raw: 1.25
+  invalid_state_overlap_fraction: 0.80
+
+features:
+  predictors:
+    - active_power
+    - ambient_temperature
+    - generator_speed
+    - nacelle_temperature
+    - pitch_angle
+    - rotor_speed
+    - wind_speed
+
+model:
+  seed: 42
+  n_estimators: 600
+  early_stopping_rounds: 50
+  colsample_bytree: 0.8
+  max_depth_grid: [4, 6, 8]
+  learning_rate_grid: [0.03, 0.05]
+  subsample_grid: [0.8, 1.0]
+
+residual:
+  normalization: mad
+  extreme_normalized_residual: 3.0
+
+detection:
+  ewma_lambda: 0.2
+  control_limit_sigma: 3.0
+  control_limit_formulation: steady_state
+  gap_handling: reset
+  persistence_min_samples: 3
+  expected_interval_minutes: 10
+  timestamp_tolerance_seconds: 0
+
+v3_evaluation:
+  case_window_pre_days: 30
+  pressure_thermal_episode_separation_hours: 24

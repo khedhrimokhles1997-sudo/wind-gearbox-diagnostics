@@ -25,10 +25,14 @@ from app.data.reconstruction import (
 )
 from app.data.schema import (
     ACTIVE_POWER,
+    AMBIENT_TEMPERATURE,
     GEARBOX_BEARING_TEMPERATURE,
     GEARBOX_OIL_TEMPERATURE,
     GENERATOR_SPEED,
+    NACELLE_TEMPERATURE,
+    PITCH_ANGLE,
     ROTOR_SPEED,
+    WIND_SPEED,
 )
 from app.evaluation.event_registry import EventRegistry
 
@@ -49,9 +53,13 @@ AUXILIARY_CHANNELS = (
 )
 AUDIT_CHANNELS = PRESSURE_CHANNELS + PARTICLE_CHANNELS + AUXILIARY_CHANNELS
 OPERATING_RAW_TO_CANONICAL = {
+    "Wind speed (m/s)": WIND_SPEED,
     "Power (kW)": ACTIVE_POWER,
     "Rotor speed (RPM)": ROTOR_SPEED,
     "Generator RPM (RPM)": GENERATOR_SPEED,
+    "Blade angle (pitch position) A (\N{DEGREE SIGN})": PITCH_ANGLE,
+    "Ambient temperature (converter) (\N{DEGREE SIGN}C)": AMBIENT_TEMPERATURE,
+    "Nacelle temperature (\N{DEGREE SIGN}C)": NACELLE_TEMPERATURE,
     "Gear oil temperature (\N{DEGREE SIGN}C)": GEARBOX_OIL_TEMPERATURE,
     "Rear bearing temperature (\N{DEGREE SIGN}C)": GEARBOX_BEARING_TEMPERATURE,
 }
@@ -61,13 +69,7 @@ RECONSTRUCTION_BATCHES = (
     ("particle", PARTICLE_CHANNELS),
     ("auxiliary", AUXILIARY_CHANNELS),
 )
-OPERATING_COLUMNS = (
-    ACTIVE_POWER,
-    ROTOR_SPEED,
-    GENERATOR_SPEED,
-    GEARBOX_OIL_TEMPERATURE,
-    GEARBOX_BEARING_TEMPERATURE,
-)
+OPERATING_COLUMNS = tuple(OPERATING_RAW_TO_CANONICAL.values())
 
 
 class PressureClassification(StrEnum):
@@ -179,14 +181,21 @@ def load_audit_signals(
     paths: tuple[Path, ...],
     *,
     reconstruction: SparseRowReconstructionConfig,
+    batch_names: tuple[str, ...] | None = None,
 ) -> SignalAuditDataset:
     """Reconstruct all audited raw channels without choosing duplicate rows."""
 
+    batches: tuple[tuple[str, tuple[str, ...]], ...] = RECONSTRUCTION_BATCHES
+    if batch_names is not None:
+        unknown = set(batch_names).difference(name for name, _ in RECONSTRUCTION_BATCHES)
+        if unknown:
+            raise ValueError(f"Unknown audit reconstruction batches: {sorted(unknown)}")
+        batches = tuple(item for item in RECONSTRUCTION_BATCHES if item[0] in batch_names)
     frames: list[pd.DataFrame] = []
     reports: list[FileReconstructionReport] = []
     for path in paths:
         parts: list[pd.DataFrame] = []
-        for batch_name, intended_channels in RECONSTRUCTION_BATCHES:
+        for batch_name, intended_channels in batches:
             resolved = _resolved_audit_headers(path, intended_channels)
             selected = tuple(
                 resolved[channel] for channel in intended_channels if channel in resolved
