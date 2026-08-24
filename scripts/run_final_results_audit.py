@@ -1238,6 +1238,9 @@ def prefreeze(args: argparse.Namespace) -> int:
     output = args.output
     output.mkdir(parents=True, exist_ok=True)
     (output / "plots").mkdir(exist_ok=True)
+    freeze_path = output / "final_pre_results_freeze.json"
+    freeze_path.unlink(missing_ok=True)
+    freeze_path.with_suffix(freeze_path.suffix + ".sha256").unlink(missing_ok=True)
     audit_log = output / "final_results_audit_log.jsonl"
     audit_log.write_text("", encoding="utf-8")
     audit_event(audit_log, "PREFREEZE_STARTED", monitoring_outcomes_accessed=False)
@@ -1344,7 +1347,6 @@ def prefreeze(args: argparse.Namespace) -> int:
         "raw_source_hashes_unchanged": True,
         "monitoring_outcomes_accessed_before_freeze": False,
     }
-    freeze_path = output / "final_pre_results_freeze.json"
     digest = write_hashed_freeze(freeze, freeze_path)
     audit_event(
         audit_log,
