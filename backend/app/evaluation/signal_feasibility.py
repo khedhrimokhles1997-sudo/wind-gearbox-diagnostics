@@ -10,7 +10,7 @@ from __future__ import annotations
 import csv
 import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -48,6 +48,19 @@ AUXILIARY_CHANNELS = (
     "Generator bearing rear temperature (Â°C)",
 )
 AUDIT_CHANNELS = PRESSURE_CHANNELS + PARTICLE_CHANNELS + AUXILIARY_CHANNELS
+OPERATING_RAW_TO_CANONICAL = {
+    "Power (kW)": ACTIVE_POWER,
+    "Rotor speed (RPM)": ROTOR_SPEED,
+    "Generator RPM (RPM)": GENERATOR_SPEED,
+    "Gear oil temperature (\N{DEGREE SIGN}C)": GEARBOX_OIL_TEMPERATURE,
+    "Rear bearing temperature (\N{DEGREE SIGN}C)": GEARBOX_BEARING_TEMPERATURE,
+}
+RECONSTRUCTION_CHANNELS = AUDIT_CHANNELS + tuple(OPERATING_RAW_TO_CANONICAL)
+RECONSTRUCTION_BATCHES = (
+    ("pressure_operating", PRESSURE_CHANNELS + tuple(OPERATING_RAW_TO_CANONICAL)),
+    ("particle", PARTICLE_CHANNELS),
+    ("auxiliary", AUXILIARY_CHANNELS),
+)
 OPERATING_COLUMNS = (
     ACTIVE_POWER,
     ROTOR_SPEED,
@@ -140,24 +153,25 @@ def _header_signature(value: str) -> str:
     )
 
 
-def _resolved_audit_headers(path: Path) -> dict[str, str]:
+def _resolved_audit_headers(path: Path, intended_channels: tuple[str, ...]) -> dict[str, str]:
     try:
         header = pd.read_csv(path, skiprows=9, nrows=0, encoding="utf-8").columns
     except (OSError, ValueError) as exc:
         raise ValueError(f"Cannot inspect audit headers in {path}") from exc
     available = {str(item).removeprefix("#").lstrip() for item in header}
     resolved: dict[str, str] = {}
-    for intended in AUDIT_CHANNELS:
+    for intended in intended_channels:
         candidates = [
             actual
             for actual in available
             if actual == intended or _header_signature(actual) == _header_signature(intended)
         ]
-        if len(candidates) != 1:
+        if len(candidates) > 1:
             raise ValueError(
                 f"Audit signal {intended!r} has {len(candidates)} matching headers in {path.name}"
             )
-        resolved[intended] = candidates[0]
+        if candidates:
+            resolved[intended] = candidates[0]
     return resolved
 
 
@@ -171,28 +185,51 @@ def load_audit_signals(
     frames: list[pd.DataFrame] = []
     reports: list[FileReconstructionReport] = []
     for path in paths:
-        resolved = _resolved_audit_headers(path)
-        selected = tuple(resolved[channel] for channel in AUDIT_CHANNELS)
-        reconstructed = reconstruct_sparse_csv(
-            path,
-            timestamp_column=TIMESTAMP_RAW,
-            selected_columns=selected,
-            core_columns=selected,
-            encoding="utf-8",
-            skip_lines=9,
-            header_comment_prefix="#",
-            missing_value_tokens=("NaN",),
-            config=reconstruction,
-        )
-        actual_to_intended = {actual: intended for intended, actual in resolved.items()}
-        frame = reconstructed.frame[[TIMESTAMP_RAW, *selected]].rename(columns=actual_to_intended)
+        parts: list[pd.DataFrame] = []
+        for batch_name, intended_channels in RECONSTRUCTION_BATCHES:
+            resolved = _resolved_audit_headers(path, intended_channels)
+            selected = tuple(
+                resolved[channel] for channel in intended_channels if channel in resolved
+            )
+            if not selected:
+                continue
+            reconstructed = reconstruct_sparse_csv(
+                path,
+                timestamp_column=TIMESTAMP_RAW,
+                selected_columns=selected,
+                core_columns=selected,
+                encoding="utf-8",
+                skip_lines=9,
+                header_comment_prefix="#",
+                missing_value_tokens=("NaN",),
+                config=reconstruction,
+            )
+            actual_to_intended = {actual: intended for intended, actual in resolved.items()}
+            part = reconstructed.frame[[TIMESTAMP_RAW, *selected]].rename(
+                columns=actual_to_intended
+            )
+            part = part.rename(columns=OPERATING_RAW_TO_CANONICAL)
+            parts.append(part)
+            reports.append(
+                replace(
+                    reconstructed.report,
+                    source_file=f"{reconstructed.report.source_file}::{batch_name}",
+                )
+            )
+        if not parts:
+            raise ValueError(f"No audit channels are available in {path.name}")
+        frame = parts[0]
+        for part in parts[1:]:
+            frame = frame.merge(part, on=TIMESTAMP_RAW, how="outer", validate="one_to_one")
+        for channel in (*AUDIT_CHANNELS, *OPERATING_COLUMNS):
+            if channel not in frame.columns:
+                frame[channel] = np.nan
         frame["timestamp"] = pd.to_datetime(
             frame.pop(TIMESTAMP_RAW), utc=True, errors="coerce", format="mixed"
         )
         frame["turbine_id"] = _turbine_from_path(path)
         frame["year"] = frame["timestamp"].dt.year.astype("Int64")
         frames.append(frame)
-        reports.append(reconstructed.report)
     return SignalAuditDataset(pd.concat(frames, ignore_index=True), tuple(reports))
 
 
@@ -254,9 +291,10 @@ def _turbine_year_statistics(frame: pd.DataFrame, channel: str) -> tuple[dict[st
 
 
 def _merge_operating(audit: pd.DataFrame, operating_frame: pd.DataFrame | None) -> pd.DataFrame:
-    if operating_frame is None:
+    missing_operating = [column for column in OPERATING_COLUMNS if column not in audit.columns]
+    if operating_frame is None or not missing_operating:
         return audit
-    available = [column for column in OPERATING_COLUMNS if column in operating_frame.columns]
+    available = [column for column in missing_operating if column in operating_frame.columns]
     keys = operating_frame[["timestamp", "turbine_id", *available]].copy()
     keys["timestamp"] = pd.to_datetime(keys["timestamp"], utc=True)
     keys = keys.drop_duplicates(["timestamp", "turbine_id"])

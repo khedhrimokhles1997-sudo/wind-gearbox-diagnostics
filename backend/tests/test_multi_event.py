@@ -106,3 +106,16 @@ def test_ineligible_case_is_retained_but_not_evaluated():
     result = evaluate_multi_event_cases(_registry(eligible=False), _residuals(), [])
     assert len(result.case_summary) == 1
     assert result.detection_results == ()
+
+
+def test_narrow_association_uses_any_qualifying_episode_not_earliest_30_day_episode():
+    episodes = [
+        _episode("coordinated_same_direction", "2023-01-20"),
+        _episode("coordinated_same_direction", "2023-02-15"),
+    ]
+    result = evaluate_multi_event_cases(_registry(), _residuals(), episodes)
+    detection = result.detection_results[0]
+    assert detection.first_coordinated_detection_utc == "2023-01-20T00:00:00+00:00"
+    assert detection.associated_pre_event_7d
+    assert detection.associated_pre_event_14d
+    assert detection.associated_pre_event_30d

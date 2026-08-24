@@ -146,11 +146,18 @@ def _coverage(
     return min(1.0, observed / expected), observed, expected
 
 
-def _association(first: AlarmEpisode | None, onset: pd.Timestamp, days: int) -> bool:
-    if first is None:
-        return False
-    start = _utc(first.episode_start)
-    return onset - pd.Timedelta(days=days) <= start <= onset
+def _association(
+    episodes: list[AlarmEpisode], case: RegistryEntry, onset: pd.Timestamp, days: int
+) -> bool:
+    lower = onset - pd.Timedelta(days=days)
+    streams = {OIL_TARGET, BEARING_TARGET, COORDINATED_STRATEGY}
+    return any(
+        episode.persistence_qualified
+        and episode.turbine == case.turbine
+        and episode.target_or_strategy in streams
+        and lower <= _utc(episode.episode_start) <= onset
+        for episode in episodes
+    )
 
 
 def evaluate_multi_event_cases(
@@ -266,9 +273,9 @@ def evaluate_multi_event_cases(
                 ),
                 direction=direction,
                 lead_lag_days=lead_lag,
-                associated_pre_event_7d=_association(first, onset, 7),
-                associated_pre_event_14d=_association(first, onset, headline_window_days),
-                associated_pre_event_30d=_association(first, onset, 30),
+                associated_pre_event_7d=_association(episodes, case, onset, 7),
+                associated_pre_event_14d=_association(episodes, case, onset, headline_window_days),
+                associated_pre_event_30d=_association(episodes, case, onset, 30),
                 event_period_residual_behaviour=_residual_behaviour(monitoring_residuals, case),
                 missing_data_caveats=caveat,
                 interpretability_status=status,

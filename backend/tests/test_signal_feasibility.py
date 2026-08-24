@@ -38,6 +38,11 @@ def test_pressure_feasibility_pipeline_reconstructs_and_compares_both_channels(t
                 )
                 for channel in AUDIT_CHANNELS
             },
+            "Power (kW)": [100.0, None, 120.0],
+            "Rotor speed (RPM)": [10.0, None, 11.0],
+            "Generator RPM (RPM)": [1_000.0, None, 1_100.0],
+            "Gear oil temperature (�C)": [50.0, None, 51.0],
+            "Rear bearing temperature (�C)": [55.0, None, 56.0],
         }
     )
     path.write_text(metadata + "\n" + rows.to_csv(index=False), encoding="utf-8")
@@ -66,3 +71,25 @@ def test_implausible_pressure_scale_is_not_interpreted():
     report = audit_pressure_channels(SignalAuditDataset(frame, ()), _registry())
     assert report.selected_channel == "NONE"
     assert report.verdict is PressureVerdict.NOT_INTERPRETABLE
+
+
+def test_channel_absent_from_one_export_is_preserved_as_missing(tmp_path):
+    path = tmp_path / "Turbine_Data_Kelmarsh_1_missing_aux.csv"
+    metadata = "\n".join(["# metadata"] * 9)
+    present = [channel for channel in AUDIT_CHANNELS if not channel.startswith("Drive train")]
+    rows = pd.DataFrame(
+        {
+            "# Date and time": ["2023-01-01"],
+            **{channel: [1.0] for channel in present},
+            "Power (kW)": [100.0],
+            "Rotor speed (RPM)": [10.0],
+            "Generator RPM (RPM)": [1_000.0],
+            "Gear oil temperature (�C)": [50.0],
+            "Rear bearing temperature (�C)": [55.0],
+        }
+    )
+    path.write_text(metadata + "\n" + rows.to_csv(index=False), encoding="utf-8")
+    dataset = load_audit_signals(
+        (path,), reconstruction=SparseRowReconstructionConfig(chunk_rows=1_000)
+    )
+    assert dataset.frame["Drive train acceleration (mm/ss)"].isna().all()
