@@ -91,6 +91,16 @@ TARGETS = (BEARING, OIL)
 CONFIG_PATH = REPO_ROOT / "configs" / "kelmarsh_final_results_v1.yaml"
 FMEA_PATH = default_ruleset_path()
 PRESSURE_DECISION_HASH = "898040c55f1b8cddf7444cd462c5f0502dd7f0117d342f321c4578eb1c026239"
+ALARM_SOURCE_DEFINITIONS = {
+    "A": "one or two turbines",
+    "B": "particular operating/power ranges",
+    "C": "one target",
+    "D": "one residual direction",
+    "E": "boundary/gap effects",
+    "F": "temporal dependence",
+    "G": "broad model misspecification",
+    "H": "no single dominant source",
+}
 
 
 def utc_now() -> str:
@@ -591,6 +601,23 @@ def nbm_audit(
     fig.tight_layout()
     fig.savefig(plot_dir / "rq1_xgb_temporal_residuals_2022.png", dpi=160)
     plt.close(fig)
+    turbine_metrics = metrics.query(
+        "model == 'XGBoost' and partition == 'validation' and turbine != 'ALL'"
+    )
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8))
+    for axis, measure, label in (
+        (axes[0], "r2", "Validation R2"),
+        (axes[1], "rmse", "Validation RMSE (C)"),
+    ):
+        pivot = turbine_metrics.pivot(index="turbine", columns="target", values=measure)
+        pivot.plot.bar(ax=axis)
+        axis.set_ylabel(label)
+        axis.grid(axis="y", alpha=0.2)
+        axis.legend(fontsize=7)
+    fig.suptitle("XGBoost healthy VALIDATION performance by turbine and target")
+    fig.tight_layout()
+    fig.savefig(plot_dir / "rq1_xgb_turbine_performance.png", dpi=160)
+    plt.close(fig)
     lines = [
         "# Final NBM adequacy audit",
         "",
@@ -710,6 +737,7 @@ def false_alarm_attribution(
     rows: list[dict[str, Any]] = []
     episode_frame_rows: list[dict[str, Any]] = []
     for partition, detections in detections_by_partition.items():
+        point_frames: list[pd.DataFrame] = []
         for detection in detections:
             stamps = pd.to_datetime(detection.timestamps, utc=True)
             states = pd.Series(detection.states.to_numpy(), index=stamps)
@@ -726,27 +754,28 @@ def false_alarm_attribution(
             ).astype(str)
             base["month"] = base["timestamp"].dt.month.astype(str)
             base["temporal_segment"] = base["timestamp"].dt.to_period("M").astype(str)
-            alarms = base.loc[base["state"].ne(0)]
-            for dimension in (
-                "turbine_id",
-                "target",
-                "direction",
-                "regime",
-                "power_range",
-                "month",
-                "temporal_segment",
-            ):
-                for level, count in alarms[dimension].value_counts(dropna=False).items():
-                    rows.append(
-                        {
-                            "partition": partition,
-                            "unit": "exceedance_points",
-                            "dimension": dimension,
-                            "level": level,
-                            "count": int(count),
-                            "fraction": float(count / max(len(alarms), 1)),
-                        }
-                    )
+            point_frames.append(base.loc[base["state"].ne(0)])
+        alarms = pd.concat(point_frames, ignore_index=True)
+        for dimension in (
+            "turbine_id",
+            "target",
+            "direction",
+            "regime",
+            "power_range",
+            "month",
+            "temporal_segment",
+        ):
+            for level, count in alarms[dimension].value_counts(dropna=False).items():
+                rows.append(
+                    {
+                        "partition": partition,
+                        "unit": "exceedance_points",
+                        "dimension": dimension,
+                        "level": level,
+                        "count": int(count),
+                        "fraction": float(count / max(len(alarms), 1)),
+                    }
+                )
         episodes = extract_alarm_episodes(
             detections,
             ewma=series_by_partition[partition],
@@ -798,20 +827,39 @@ def false_alarm_attribution(
     median_lag1 = float(val_lag1["autocorrelation"].median())
     sources = []
     threshold = float(protocol["descriptive_audit"]["dominance_fraction"])
-    mapping = {"turbine_id": "A", "regime": "B", "target": "C", "direction": "D"}
+    mapping = {"turbine_id": "A", "target": "C", "direction": "D"}
     for dimension, label in mapping.items():
         if dominance.get(dimension, {}).get("fraction", 0) >= threshold:
             sources.append(label)
+    if dominance.get("power_range", {}).get("fraction", 0) >= threshold:
+        sources.append("B")
+    validation_episodes = table.loc[
+        (table["partition"] == "validation")
+        & (table["unit"] == "episodes")
+        & (table["dimension"] == "gap_terminated")
+    ]
+    gap_fraction = float(
+        validation_episodes.loc[validation_episodes["level"].eq("True"), "fraction"].sum()
+    )
+    if gap_fraction >= threshold:
+        sources.append("E")
     if median_lag1 >= 0.3:
         sources.append("F")
     if not sources:
         sources.append("H")
     result = {
         "dominant_sources": sources,
+        "source_definitions": ALARM_SOURCE_DEFINITIONS,
         "dominance": dominance,
+        "gap_terminated_episode_fraction": gap_fraction,
         "median_gap_aware_validation_lag1": median_lag1,
     }
     json_dump(output / "false_alarm_attribution_summary.json", result)
+    source_text = "; ".join(f"{label}={result['source_definitions'][label]}" for label in sources)
+    dominance_text = "; ".join(
+        f"{dimension}: {item['level']} ({item['fraction']:.1%})"
+        for dimension, item in dominance.items()
+    )
     lines = [
         "# Why is empirical alarm burden high?",
         "",
@@ -819,6 +867,9 @@ def false_alarm_attribution(
         "",
         f"The attribution labels supported by healthy VALIDATION are **{', '.join(sources)}**. "
         f"Median gap-aware lag-1 residual autocorrelation is {median_lag1:.3f}.",
+        f"Label meanings: {source_text}.",
+        f"Largest aggregated shares: {dominance_text}. Gap-terminated episode fraction: "
+        f"{gap_fraction:.1%}.",
         "",
         "The accompanying CSV separates point exceedances from canonical gap-aware episodes and attributes them by turbine, target, direction, operating regime, power range and time.",
         "",
@@ -916,6 +967,29 @@ def redundancy_audit(
     }
     write_rows(output / "rq2_signal_redundancy.csv", rows)
     json_dump(output / "rq2_signal_redundancy.json", result)
+    validation_wide = frames["validation"].pivot(
+        index=["timestamp", "turbine_id"],
+        columns="target",
+        values="normalized_residual",
+    )
+    figure, axis = plt.subplots(figsize=(7, 6))
+    image = axis.hexbin(
+        validation_wide[OIL],
+        validation_wide[BEARING],
+        gridsize=75,
+        bins="log",
+        mincnt=1,
+        cmap="viridis",
+    )
+    axis.axhline(0, color="white", linewidth=0.5)
+    axis.axvline(0, color="white", linewidth=0.5)
+    axis.set_xlabel("Oil normalised residual")
+    axis.set_ylabel("Bearing normalised residual")
+    axis.set_title("Healthy VALIDATION oil/bearing residual relationship")
+    figure.colorbar(image, ax=axis, label="log10 count")
+    figure.tight_layout()
+    figure.savefig(output / "plots" / "rq2_oil_bearing_residual_relationship.png", dpi=160)
+    plt.close(figure)
     (output / "rq2_signal_redundancy_report.md").write_text(
         "# Oil/bearing redundancy and RQ2 diagnostics\n\n"
         f"SIGNAL_REDUNDANCY: **{verdict}**\n\n"
@@ -1380,6 +1454,25 @@ def ewma_from_frame(frame: pd.DataFrame) -> tuple[EwmaSeries, ...]:
     return tuple(streams)
 
 
+def summarize_ewma(
+    streams: tuple[EwmaSeries, ...],
+    turbine: str,
+    target: str,
+    lower: pd.Timestamp,
+    upper: pd.Timestamp,
+) -> dict[str, float | int | None]:
+    stream = next(item for item in streams if item.turbine == turbine and item.target == target)
+    stamps = pd.to_datetime(stream.timestamps, utc=True)
+    selected = (stamps >= lower) & (stamps <= upper)
+    values = stream.values.loc[selected]
+    return {
+        "count": len(values),
+        "mean": None if values.empty else float(values.mean()),
+        "minimum": None if values.empty else float(values.min()),
+        "maximum": None if values.empty else float(values.max()),
+    }
+
+
 def monitoring(args: argparse.Namespace) -> int:
     protocol = load_protocol()
     output = args.output
@@ -1509,6 +1602,9 @@ def monitoring(args: argparse.Namespace) -> int:
             <= item.episode_start
             <= pd.Timestamp(case.end_utc or case.start_utc)
         ]
+        lower = pd.Timestamp(case.start_utc) - pd.Timedelta(days=30)
+        upper = pd.Timestamp(case.end_utc or case.start_utc)
+        residual_behaviour = json.loads(det["event_period_residual_behaviour"])
         eligible_rows.append(
             {
                 "case_id": case.case_id,
@@ -1517,10 +1613,14 @@ def monitoring(args: argparse.Namespace) -> int:
                 "case_interval": f"{case.start_utc.isoformat()} to {(case.end_utc or case.start_utc).isoformat()}",
                 "milestones": sum(item.case_id == case.case_id for item in registry.milestones),
                 "data_coverage": det["scada_coverage_fraction"],
-                "oil_residual_behaviour": det["event_period_residual_behaviour"].get(OIL, {}),
-                "bearing_residual_behaviour": det["event_period_residual_behaviour"].get(
-                    BEARING, {}
+                "oil_residual_behaviour": residual_behaviour.get(OIL, {}),
+                "bearing_residual_behaviour": residual_behaviour.get(BEARING, {}),
+                "oil_ewma_behaviour": summarize_ewma(streams, case.turbine, OIL, lower, upper),
+                "bearing_ewma_behaviour": summarize_ewma(
+                    streams, case.turbine, BEARING, lower, upper
                 ),
+                "oil_episodes": sum(item.target_or_strategy == OIL for item in case_eps),
+                "bearing_episodes": sum(item.target_or_strategy == BEARING for item in case_eps),
                 "independent_episodes": sum(
                     item.target_or_strategy == "independent_union" for item in case_eps
                 ),
@@ -1531,6 +1631,18 @@ def monitoring(args: argparse.Namespace) -> int:
                 "persistence_qualified_episodes": sum(
                     item.persistence_qualified for item in case_eps
                 ),
+                "persistence_qualified_by_stream": {
+                    stream_name: sum(
+                        item.persistence_qualified and item.target_or_strategy == stream_name
+                        for item in case_eps
+                    )
+                    for stream_name in (
+                        OIL,
+                        BEARING,
+                        "independent_union",
+                        "coordinated_same_direction",
+                    )
+                },
                 "earliest_qualifying_episode": min(
                     (
                         item.episode_start.isoformat()
@@ -1576,7 +1688,9 @@ def monitoring(args: argparse.Namespace) -> int:
     )
     rq2_rows = [
         {
+            "row_type": "fleet_matched_summary",
             "strategy": name,
+            "turbine": "ALL",
             **point,
             "absolute_total_difference_vs_independent": point["n_alarm_events"]
             - union["n_alarm_events"],
@@ -1590,6 +1704,24 @@ def monitoring(args: argparse.Namespace) -> int:
         }
         for name, point in outcomes.items()
     ]
+    for strategy, contributions in headline["per_turbine_matched"].items():
+        fleet_total = sum(item["total"] for item in contributions.values())
+        for turbine, counts in contributions.items():
+            rq2_rows.append(
+                {
+                    "row_type": "turbine_matched_contribution",
+                    "strategy": strategy,
+                    "turbine": turbine,
+                    "n_alarm_events": counts["total"],
+                    "n_persistence_qualified_events": counts["persistent"],
+                    "n_isolated_events": counts["isolated"],
+                    "turbine_total_episode_contribution_fraction": counts["total"]
+                    / max(fleet_total, 1),
+                    "robustness": sensitivity["verdict"],
+                    "signal_redundancy": redundancy["verdict"],
+                    "rq2_evidence": rq2_conclusion,
+                }
+            )
     write_rows(output / "chapter4_rq2_results.csv", rq2_rows)
     (output / "chapter4_rq2_results.md").write_text(
         "# Chapter 4 RQ2 evidence package\n\n"
@@ -1633,10 +1765,24 @@ def monitoring(args: argparse.Namespace) -> int:
             "recommendation": "appendix",
         },
         {
+            "filename": "rq1_xgb_turbine_performance.png",
+            "purpose": "Turbine-level healthy validation performance",
+            "RQ": "RQ1",
+            "main_message": "Cross-turbine adequacy and the weakest turbine are visible",
+            "recommendation": "main text",
+        },
+        {
             "filename": "rq2_sensitivity_robustness.png",
             "purpose": "Prespecified robustness",
             "RQ": "RQ2",
             "main_message": "Persistence-qualified burden across committed settings",
+            "recommendation": "main text",
+        },
+        {
+            "filename": "rq2_oil_bearing_residual_relationship.png",
+            "purpose": "Explain coordination redundancy",
+            "RQ": "RQ2",
+            "main_message": "The two normalised thermal residuals are highly redundant",
             "recommendation": "main text",
         },
         *[
@@ -1821,15 +1967,20 @@ def monitoring(args: argparse.Namespace) -> int:
         + "\n\nREADY_FOR_CHAPTER_4: **YES**\n\nREADY_FOR_CHAPTER_5: **YES**\n\nNo genuine critical blocker remains. The limitations in the JSON assessment must be carried into both chapters.\n",
         encoding="utf-8",
     )
+    alarm_summary = json.loads(
+        (output / "false_alarm_attribution_summary.json").read_text(encoding="utf-8")
+    )
     summary = {
         "k4_cleaning_impact": json.loads((output / "k4_cleaning_impact.json").read_text())[
             "verdict"
         ],
         "oil_nbm_adequacy": nbm["verdicts"][OIL],
         "bearing_nbm_adequacy": nbm["verdicts"][BEARING],
-        "false_alarm_sources": json.loads(
-            (output / "false_alarm_attribution_summary.json").read_text()
-        )["dominant_sources"],
+        "false_alarm_sources": alarm_summary["dominant_sources"],
+        "false_alarm_source_interpretation": [
+            alarm_summary.get("source_definitions", ALARM_SOURCE_DEFINITIONS)[label]
+            for label in alarm_summary["dominant_sources"]
+        ],
         "signal_redundancy": redundancy["verdict"],
         "rq2_robustness": sensitivity["verdict"],
         "freeze_sha256": digest,
@@ -1845,7 +1996,7 @@ def monitoring(args: argparse.Namespace) -> int:
     json_dump(output / "final_executive_summary.json", summary)
     (output / "final_executive_summary.md").write_text(
         "# Final executive summary\n\n"
-        + f"K4_CLEANING_IMPACT: **{summary['k4_cleaning_impact']}**  \nOil NBM: **{summary['oil_nbm_adequacy']}**  \nBearing NBM: **{summary['bearing_nbm_adequacy']}**  \nFalse-alarm source labels: **{', '.join(summary['false_alarm_sources'])}**  \nSIGNAL_REDUNDANCY: **{summary['signal_redundancy']}**  \nRQ2_ROBUSTNESS: **{summary['rq2_robustness']}**  \nFreeze SHA-256: `{digest}`  \nRQ2: **{rq2_conclusion}**  \nRQ3: **{rq3}**  \nChapter 4 ready: **YES**  \nChapter 5 ready: **YES**\n\n"
+        + f"K4_CLEANING_IMPACT: **{summary['k4_cleaning_impact']}**  \nOil NBM: **{summary['oil_nbm_adequacy']}**  \nBearing NBM: **{summary['bearing_nbm_adequacy']}**  \nFalse-alarm sources: **{'; '.join(summary['false_alarm_source_interpretation'])}**  \nSIGNAL_REDUNDANCY: **{summary['signal_redundancy']}**  \nRQ2_ROBUSTNESS: **{summary['rq2_robustness']}**  \nFreeze SHA-256: `{digest}`  \nRQ2: **{rq2_conclusion}**  \nRQ3: **{rq3}**  \nChapter 4 ready: **YES**  \nChapter 5 ready: **YES**\n\n"
         + markdown_table(
             pd.DataFrame(eligible_rows)[
                 [
