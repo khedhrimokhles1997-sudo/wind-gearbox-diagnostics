@@ -1,0 +1,577 @@
+{
+  "branch": "refactor/kelmarsh-2022-2024-multievent",
+  "chronology": {
+    "inner_train_holdout_fraction": 0.2,
+    "monitoring_end": "2025-01-01",
+    "train_end": "2022-10-01",
+    "train_start": "2022-01-01",
+    "validation_end": "2023-01-01"
+  },
+  "cleaning_operations": [
+    "drop_unparseable_timestamps",
+    "nullify_impossible_target_values",
+    "drop_missing_any_target",
+    "nullify_impossible_predictor_values",
+    "drop_missing_any_predictor"
+  ],
+  "code_commit": "4ce464978162777a467f903a41cf00c976398ad0",
+  "coordinated_monitoring": "same-direction 2-of-2",
+  "created_at_utc": "2026-08-24T19:36:42.395447+00:00",
+  "data_source_hashes": [
+    {
+      "actual": "e66d536e5f04725cbcea91b13a3305cb8bb2fefb3183f57b54e5648112bc83fc",
+      "expected": "e66d536e5f04725cbcea91b13a3305cb8bb2fefb3183f57b54e5648112bc83fc",
+      "filename": "Turbine_Data_Kelmarsh_1_2022-01-01_-_2023-01-01_228.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "df8718ffd72aecc4c2e2e52b49c8abadab6d535dfe9c7960c09789f47b39f965",
+      "expected": "df8718ffd72aecc4c2e2e52b49c8abadab6d535dfe9c7960c09789f47b39f965",
+      "filename": "Turbine_Data_Kelmarsh_2_2022-01-01_-_2023-01-01_229.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "6a3efd09bea535a47b5cd37f63b5c53e81047be4e79ab2ec4699241e0370100a",
+      "expected": "6a3efd09bea535a47b5cd37f63b5c53e81047be4e79ab2ec4699241e0370100a",
+      "filename": "Turbine_Data_Kelmarsh_3_2022-01-01_-_2023-01-01_230.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "d7744ad056809db2b0340323c254944ea0ae57e35bf4832423bc5cc46a197f45",
+      "expected": "d7744ad056809db2b0340323c254944ea0ae57e35bf4832423bc5cc46a197f45",
+      "filename": "Turbine_Data_Kelmarsh_4_2022-01-01_-_2023-01-01_231.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "755396bbac0f6499f4018dc4d476477dd6adcb504dce3279655b66831e36e9f2",
+      "expected": "755396bbac0f6499f4018dc4d476477dd6adcb504dce3279655b66831e36e9f2",
+      "filename": "Turbine_Data_Kelmarsh_5_2022-01-01_-_2023-01-01_232.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "be5d8b59d1409009734a8b683a65ccc135ce75161914e4e41f9e3f32921824c5",
+      "expected": "be5d8b59d1409009734a8b683a65ccc135ce75161914e4e41f9e3f32921824c5",
+      "filename": "Turbine_Data_Kelmarsh_6_2022-01-01_-_2023-01-01_233.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "f61113d65981fe5fed46817b6520ab8c75daddbf4a9f9f3621f1bb90737ec561",
+      "expected": "f61113d65981fe5fed46817b6520ab8c75daddbf4a9f9f3621f1bb90737ec561",
+      "filename": "Turbine_Data_Kelmarsh_1_2023-01-01_-_2024-01-01_228.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "e39fd5f5d5cc2db51cc9107e59c3818100f163d12779b2f0da2cd97d241c0845",
+      "expected": "e39fd5f5d5cc2db51cc9107e59c3818100f163d12779b2f0da2cd97d241c0845",
+      "filename": "Turbine_Data_Kelmarsh_2_2023-01-01_-_2024-01-01_229.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "60f1810487ddf295eb6bb49078d904ca69ca1509c6cb6d8e5830166d07215786",
+      "expected": "60f1810487ddf295eb6bb49078d904ca69ca1509c6cb6d8e5830166d07215786",
+      "filename": "Turbine_Data_Kelmarsh_3_2023-01-01_-_2024-01-01_230.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "8c10bc40516043dad63dde002a8a55e57544aed645e901aae601f82dea6d59c3",
+      "expected": "8c10bc40516043dad63dde002a8a55e57544aed645e901aae601f82dea6d59c3",
+      "filename": "Turbine_Data_Kelmarsh_4_2023-01-01_-_2024-01-01_231.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "14abee53fadfc971bb223895c53611ed879e2ecd3fc7153031b7450bf1b1b34e",
+      "expected": "14abee53fadfc971bb223895c53611ed879e2ecd3fc7153031b7450bf1b1b34e",
+      "filename": "Turbine_Data_Kelmarsh_5_2023-01-01_-_2024-01-01_232.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "ab28341af3629c4a04dffc29bab27bd44718bccc56d949a76a3da528bb12b167",
+      "expected": "ab28341af3629c4a04dffc29bab27bd44718bccc56d949a76a3da528bb12b167",
+      "filename": "Turbine_Data_Kelmarsh_6_2023-01-01_-_2024-01-01_233.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "d8e5bcd632b555fb29394d3a6146d964b345378b1ecfe4772d59c64891fa5eb3",
+      "expected": "d8e5bcd632b555fb29394d3a6146d964b345378b1ecfe4772d59c64891fa5eb3",
+      "filename": "Turbine_Data_Kelmarsh_1_2024-01-01_-_2025-01-01_228.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "2fd68aa8cdb64496a2ffc8ac8c1f9b33c95ffb3aa81091f521fafc2edcf1a720",
+      "expected": "2fd68aa8cdb64496a2ffc8ac8c1f9b33c95ffb3aa81091f521fafc2edcf1a720",
+      "filename": "Turbine_Data_Kelmarsh_2_2024-01-01_-_2025-01-01_229.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "91ef1905cf93c6c050631106c7a24accf039870000145f5be4fa1997f641e6b3",
+      "expected": "91ef1905cf93c6c050631106c7a24accf039870000145f5be4fa1997f641e6b3",
+      "filename": "Turbine_Data_Kelmarsh_3_2024-01-01_-_2025-01-01_230.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "b04358d2b9596c1cd579ab5aa921022356ef39d784ceb20df237f97cef642c83",
+      "expected": "b04358d2b9596c1cd579ab5aa921022356ef39d784ceb20df237f97cef642c83",
+      "filename": "Turbine_Data_Kelmarsh_4_2024-01-01_-_2025-01-01_231.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "1a5635308dec9ad95043b6bc83184126590f82ff3fd2bef36deaf7a7ab4690eb",
+      "expected": "1a5635308dec9ad95043b6bc83184126590f82ff3fd2bef36deaf7a7ab4690eb",
+      "filename": "Turbine_Data_Kelmarsh_5_2024-01-01_-_2025-01-01_232.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "5e228a89550a56e1e60e81493fdf993d277fa33c5eae9c6bbb8f75bf3405980a",
+      "expected": "5e228a89550a56e1e60e81493fdf993d277fa33c5eae9c6bbb8f75bf3405980a",
+      "filename": "Turbine_Data_Kelmarsh_6_2024-01-01_-_2025-01-01_233.csv",
+      "kind": "SCADA",
+      "unchanged": true
+    },
+    {
+      "actual": "db56688eac695814a05920e2c39a412dac9a2e4f3d35ba4e29cb384ae3dac3ee",
+      "expected": "db56688eac695814a05920e2c39a412dac9a2e4f3d35ba4e29cb384ae3dac3ee",
+      "filename": "Status_Kelmarsh_1_2022-01-01_-_2023-01-01_228.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "32744ee5a0773f50a03fdabb88688449aeea1465e429c5eec01b9753a767d337",
+      "expected": "32744ee5a0773f50a03fdabb88688449aeea1465e429c5eec01b9753a767d337",
+      "filename": "Status_Kelmarsh_2_2022-01-01_-_2023-01-01_229.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "6c0ff892676fab74d9514a2a95ebcb192c0699b0e05e60e0da81a2510a2a755b",
+      "expected": "6c0ff892676fab74d9514a2a95ebcb192c0699b0e05e60e0da81a2510a2a755b",
+      "filename": "Status_Kelmarsh_3_2022-01-01_-_2023-01-01_230.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "113938862aa9ce402a3f7c488d80c3b5f47dc429875fe3cb76bbd6ab126aa19c",
+      "expected": "113938862aa9ce402a3f7c488d80c3b5f47dc429875fe3cb76bbd6ab126aa19c",
+      "filename": "Status_Kelmarsh_4_2022-01-01_-_2023-01-01_231.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "03aba1ae0ee580516df4069bcc786ed11b9885915f4a5a5756a00753e1f99d5f",
+      "expected": "03aba1ae0ee580516df4069bcc786ed11b9885915f4a5a5756a00753e1f99d5f",
+      "filename": "Status_Kelmarsh_5_2022-01-01_-_2023-01-01_232.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "e1ec362020570e68acd18363e23d6006d8e452fc786010e6f1ab81a741699a7c",
+      "expected": "e1ec362020570e68acd18363e23d6006d8e452fc786010e6f1ab81a741699a7c",
+      "filename": "Status_Kelmarsh_6_2022-01-01_-_2023-01-01_233.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "b46593d1a76a8e2ba28034d3958f761fa18fd04327578456b46798453d2db613",
+      "expected": "b46593d1a76a8e2ba28034d3958f761fa18fd04327578456b46798453d2db613",
+      "filename": "Status_Kelmarsh_1_2023-01-01_-_2024-01-01_228.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "0092b2e62fff4c51e32679d63ff41cc0e46b67aadc0236e776e962d15e7e326b",
+      "expected": "0092b2e62fff4c51e32679d63ff41cc0e46b67aadc0236e776e962d15e7e326b",
+      "filename": "Status_Kelmarsh_2_2023-01-01_-_2024-01-01_229.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "c9d8f2bf80345a9c2a962b6f2174e92932463b0d8b693c2c3ec4535287281076",
+      "expected": "c9d8f2bf80345a9c2a962b6f2174e92932463b0d8b693c2c3ec4535287281076",
+      "filename": "Status_Kelmarsh_3_2023-01-01_-_2024-01-01_230.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "6b22678d6d7c6c4c5757e13473bdf0196dc909b44d450251c4dc3aa711b99c4a",
+      "expected": "6b22678d6d7c6c4c5757e13473bdf0196dc909b44d450251c4dc3aa711b99c4a",
+      "filename": "Status_Kelmarsh_4_2023-01-01_-_2024-01-01_231.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "5f9eb5c1ea9dcf3d95c0f1f62d7e4c89c99b7c56c53e482d6ebb35da9e53a84e",
+      "expected": "5f9eb5c1ea9dcf3d95c0f1f62d7e4c89c99b7c56c53e482d6ebb35da9e53a84e",
+      "filename": "Status_Kelmarsh_5_2023-01-01_-_2024-01-01_232.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "05648e85a79fe6be3e0693e9d874d5304e109df9a6bdc4cbf06b70866cb84d7f",
+      "expected": "05648e85a79fe6be3e0693e9d874d5304e109df9a6bdc4cbf06b70866cb84d7f",
+      "filename": "Status_Kelmarsh_6_2023-01-01_-_2024-01-01_233.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "a8d8219af7f2f71a5956c4be96cc3568c22f306686d8fc2990b22de8e85f5376",
+      "expected": "a8d8219af7f2f71a5956c4be96cc3568c22f306686d8fc2990b22de8e85f5376",
+      "filename": "Status_Kelmarsh_1_2024-01-01_-_2025-01-01_228.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "9d7592b34065ce791dc64fdf88e22c1bb5ea0d56b122a9f582142fa5efd6477f",
+      "expected": "9d7592b34065ce791dc64fdf88e22c1bb5ea0d56b122a9f582142fa5efd6477f",
+      "filename": "Status_Kelmarsh_2_2024-01-01_-_2025-01-01_229.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "b94ce27023d8dc9085d34b0304e0269fe96b09220e3b4285d79fee7936f33b6c",
+      "expected": "b94ce27023d8dc9085d34b0304e0269fe96b09220e3b4285d79fee7936f33b6c",
+      "filename": "Status_Kelmarsh_3_2024-01-01_-_2025-01-01_230.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "e5740ecebb0e3dbd55fd124f753b2a6ee29291304a26d07ffb191e2b28e522b5",
+      "expected": "e5740ecebb0e3dbd55fd124f753b2a6ee29291304a26d07ffb191e2b28e522b5",
+      "filename": "Status_Kelmarsh_4_2024-01-01_-_2025-01-01_231.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "60cba37d944522ced196f2b40e5277bda4aa793945a8010c6ab9f60a2299865f",
+      "expected": "60cba37d944522ced196f2b40e5277bda4aa793945a8010c6ab9f60a2299865f",
+      "filename": "Status_Kelmarsh_5_2024-01-01_-_2025-01-01_232.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    },
+    {
+      "actual": "12c89ba4f4d03fd636169f520a9a2dace45e2d7ce7cb381a28f88ef62ec7c080",
+      "expected": "12c89ba4f4d03fd636169f520a9a2dace45e2d7ce7cb381a28f88ef62ec7c080",
+      "filename": "Status_Kelmarsh_6_2024-01-01_-_2025-01-01_233.csv",
+      "kind": "STATUS",
+      "unchanged": true
+    }
+  ],
+  "event_registry": {
+    "hash": "ac6089535884e48a53fd7991fc0e00412d13390d75e5552849e7f87e841bb375",
+    "version": "1.0.0"
+  },
+  "ewma": {
+    "control_limit_formulation": "steady_state",
+    "control_limit_sigma": 3.0,
+    "coordinated_definition": "same-direction 2-of-2",
+    "ewma_lambda": 0.2,
+    "expected_interval_minutes": 10,
+    "gap_handling": "reset",
+    "independent_definition": "1-of-2 union",
+    "persistence_min_samples": 3,
+    "timestamp_tolerance_seconds": 0
+  },
+  "fmea_v1": {
+    "path": "C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\app\\fmea\\rulesets\\initial_v1.yaml",
+    "sha256": "1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740"
+  },
+  "gap_rule": "reset at every non-contiguous timestamp; exact 10-minute cadence",
+  "healthy_state_criteria": {
+    "exclude_curtailment": false,
+    "exclude_status_values": [
+      "Stop",
+      "Warning"
+    ],
+    "minimum_active_power_kw": 50.0,
+    "post_maintenance_exclusion_days": 2,
+    "pre_event_exclusion_days": 30
+  },
+  "independent_monitoring": "1-of-2 union",
+  "k4_cleaning_impact_verdict": "CRITICAL",
+  "mad_normalisation": {
+    "center": "median",
+    "scale": "1.4826 * MAD",
+    "source": "healthy TRAIN",
+    "stored_stats": {
+      "method": "mad",
+      "per_target": {
+        "gearbox_bearing_temperature": {
+          "center": 0.2252386093139691,
+          "scale": 1.8086683315658547
+        },
+        "gearbox_oil_temperature": {
+          "center": 0.32346258163453,
+          "scale": 2.0696755228012287
+        }
+      },
+      "source": "healthy_training"
+    }
+  },
+  "matched_false_alarm_procedure": {
+    "metric": "total_alarm_episodes_per_turbine_year",
+    "multiplier_grid": {
+      "coarse_step": 0.5,
+      "fine_step": 0.25,
+      "fine_step_until": 6.0,
+      "start": 2.0,
+      "stop": 12.0
+    },
+    "observation_basis": "row_time",
+    "selection_mode": "lowest_nonzero_common_total_episode_burden",
+    "tolerance_fraction": 0.05
+  },
+  "model_configuration": {
+    "hyperparameters": {
+      "colsample_bytree": 0.8,
+      "learning_rate": 0.03,
+      "max_depth": 4,
+      "n_estimators": 146,
+      "subsample": 0.8
+    },
+    "model_kind": "thesis",
+    "tuning_configurations_evaluated": 12,
+    "tuning_trials": [
+      {
+        "best_iteration": 145,
+        "hyperparameters": {
+          "learning_rate": 0.03,
+          "max_depth": 4,
+          "subsample": 0.8
+        },
+        "score": 1.003108,
+        "seed": 42
+      },
+      {
+        "best_iteration": 232,
+        "hyperparameters": {
+          "learning_rate": 0.03,
+          "max_depth": 4,
+          "subsample": 1.0
+        },
+        "score": 1.004973,
+        "seed": 42
+      },
+      {
+        "best_iteration": 123,
+        "hyperparameters": {
+          "learning_rate": 0.05,
+          "max_depth": 4,
+          "subsample": 0.8
+        },
+        "score": 1.004458,
+        "seed": 42
+      },
+      {
+        "best_iteration": 91,
+        "hyperparameters": {
+          "learning_rate": 0.05,
+          "max_depth": 4,
+          "subsample": 1.0
+        },
+        "score": 1.004072,
+        "seed": 42
+      },
+      {
+        "best_iteration": 145,
+        "hyperparameters": {
+          "learning_rate": 0.03,
+          "max_depth": 6,
+          "subsample": 0.8
+        },
+        "score": 1.004126,
+        "seed": 42
+      },
+      {
+        "best_iteration": 106,
+        "hyperparameters": {
+          "learning_rate": 0.03,
+          "max_depth": 6,
+          "subsample": 1.0
+        },
+        "score": 1.005368,
+        "seed": 42
+      },
+      {
+        "best_iteration": 45,
+        "hyperparameters": {
+          "learning_rate": 0.05,
+          "max_depth": 6,
+          "subsample": 0.8
+        },
+        "score": 1.003677,
+        "seed": 42
+      },
+      {
+        "best_iteration": 56,
+        "hyperparameters": {
+          "learning_rate": 0.05,
+          "max_depth": 6,
+          "subsample": 1.0
+        },
+        "score": 1.005668,
+        "seed": 42
+      },
+      {
+        "best_iteration": 76,
+        "hyperparameters": {
+          "learning_rate": 0.03,
+          "max_depth": 8,
+          "subsample": 0.8
+        },
+        "score": 1.007315,
+        "seed": 42
+      },
+      {
+        "best_iteration": 91,
+        "hyperparameters": {
+          "learning_rate": 0.03,
+          "max_depth": 8,
+          "subsample": 1.0
+        },
+        "score": 1.009557,
+        "seed": 42
+      },
+      {
+        "best_iteration": 45,
+        "hyperparameters": {
+          "learning_rate": 0.05,
+          "max_depth": 8,
+          "subsample": 0.8
+        },
+        "score": 1.006271,
+        "seed": 42
+      },
+      {
+        "best_iteration": 56,
+        "hyperparameters": {
+          "learning_rate": 0.05,
+          "max_depth": 8,
+          "subsample": 1.0
+        },
+        "score": 1.011483,
+        "seed": 42
+      }
+    ],
+    "type": "xgboost_multi_target"
+  },
+  "model_selection_procedure": {
+    "inner_holdout": "final chronological 20% of TRAIN",
+    "monitoring_used": false,
+    "selection_metric": "baseline-normalized mean RMSE"
+  },
+  "monitoring_outcomes_accessed_before_freeze": false,
+  "nbm_adequacy_verdicts": {
+    "gearbox_bearing_temperature": "ACCEPTABLE_WITH_LIMITATIONS",
+    "gearbox_oil_temperature": "ACCEPTABLE_WITH_LIMITATIONS"
+  },
+  "persistence_rule": ">=3 genuinely contiguous ten-minute samples",
+  "pre_results_freeze": "PASSED",
+  "predictors": [
+    "active_power",
+    "ambient_temperature",
+    "generator_speed",
+    "nacelle_temperature",
+    "pitch_angle",
+    "rotor_speed",
+    "wind_speed"
+  ],
+  "pressure_decision_sha256": "898040c55f1b8cddf7444cd462c5f0502dd7f0117d342f321c4578eb1c026239",
+  "protocol_path": "C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\configs\\kelmarsh_final_results_v1.yaml",
+  "protocol_sha256": "9a4bb7a69e23dbd7a8279d17ef23626ed8ea1c6e50f697dccc289e62320a9671",
+  "protocol_version": "1.0.0",
+  "python_version": "3.12.11",
+  "quality_gates": {
+    "checks": [
+      {
+        "command": "C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\.venv\\Scripts\\python.exe -m ruff check app ../scripts",
+        "coverage_percent": null,
+        "output_tail": "All checks passed!\n",
+        "passed": true,
+        "returncode": 0
+      },
+      {
+        "command": "C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\.venv\\Scripts\\python.exe -m ruff format --check app ../scripts",
+        "coverage_percent": null,
+        "output_tail": "93 files already formatted\n",
+        "passed": true,
+        "returncode": 0
+      },
+      {
+        "command": "C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\.venv\\Scripts\\python.exe -m mypy",
+        "coverage_percent": null,
+        "output_tail": "Success: no issues found in 69 source files\n",
+        "passed": true,
+        "returncode": 0
+      },
+      {
+        "command": "C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\.venv\\Scripts\\lint-imports.exe",
+        "coverage_percent": null,
+        "output_tail": "=============\nImport Linter\n=============\n\n\n---------\nContracts\n---------\n\nAnalyzed 68 files, 202 dependencies.\n------------------------------------\n\nlayered architecture (ARCHITECTURE.md \u00a73): higher layers import lower only KEPT\n\nContracts: 1 kept, 0 broken.\n",
+        "passed": true,
+        "returncode": 0
+      },
+      {
+        "command": "C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\.venv\\Scripts\\python.exe -m pytest --basetemp C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\.pytest_tmp_final_freeze",
+        "coverage_percent": 93.0,
+        "output_tail": "t_elastic_net.py::TestPersistence::test_save_load_round_trip_preserves_predictions_and_trials\ntests/test_models.py::TestLinearBaseline::test_save_load_round_trip\ntests/test_models.py::TestLinearBaseline::test_save_load_round_trip\n  C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\.venv\\Lib\\site-packages\\joblib\\numpy_pickle.py:207: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\n  As an alternative, you can create a new view using np.reshape (with copy=False if needed).\n    array.shape = self.shape\n\ntests/test_elastic_net.py::TestPersistence::test_save_load_round_trip_preserves_predictions_and_trials\ntests/test_models.py::TestLinearBaseline::test_save_load_round_trip\n  C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\.venv\\Lib\\site-packages\\joblib\\numpy_pickle.py:204: DeprecationWarning: Setting the shape on a NumPy array has been deprecated in NumPy 2.5.\n  As an alternative, you can create a new view using np.reshape (with copy=False if needed).\n    array.shape = self.shape[::-1]\n\ntests/test_modes.py::test_misaligned_points_are_dropped_and_counted\n  C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\.venv\\Lib\\site-packages\\numpy\\lib\\_function_base_impl.py:3036: RuntimeWarning: invalid value encountered in divide\n    c /= stddev[:, None]\n\ntests/test_modes.py::test_misaligned_points_are_dropped_and_counted\n  C:\\Users\\mokhles.khedhri.993\\Downloads\\DATA\\wind-gearbox-diagnostics\\backend\\.venv\\Lib\\site-packages\\numpy\\lib\\_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide\n    c /= stddev[None, :]\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=============================== tests coverage ================================\n______________ coverage: platform win32, python 3.12.11-final-0 _______________\n\nName                                        Stmts   Miss  Cover   Missing\n-------------------------------------------------------------------------\napp\\__init__.py                                 1      0   100%\napp\\core\\__init__.py                            0      0   100%\napp\\core\\config.py                            143      1    99%   365\napp\\core\\errors.py                             18      0   100%\napp\\core\\limitations.py                        17      1    94%   39\napp\\core\\logging.py                            80      2    98%   52, 63\napp\\core\\time.py                               54      0   100%\napp\\core\\versioning.py                         42      3    93%   63, 80-81\napp\\data\\__init__.py                            0      0   100%\napp\\data\\cleaning.py                          137      7    95%   62, 65, 99, 108, 117, 144, 157\napp\\data\\continuity.py                         31      2    94%   32, 46\napp\\data\\guards.py                             87      2    98%   116, 153\napp\\data\\healthy_state.py                     107      4    96%   171-173, 267\napp\\data\\ingestion.py                         150      5    97%   60-61, 68, 149, 173\napp\\data\\mapping.py                           118      6    95%   163, 185-186, 188, 202-203\napp\\data\\provenance.py                         53      4    92%   32-33, 65, 83\napp\\data\\reconstruction.py                    140      4    97%   220-221, 235, 250\napp\\data\\schema.py                             94      3    97%   254-256\napp\\data\\splitting.py                         142      5    96%   57, 240, 264, 271, 286\napp\\data\\target_quality.py                     51      1    98%   43\napp\\data\\validation.py                        186      9    95%   123, 132, 164, 192-193, 213, 270, 353, 370\napp\\detection\\__init__.py                       0      0   100%\napp\\detection\\comparators.py                   78      0   100%\napp\\detection\\coordinated.py                   45      0   100%\napp\\detection\\episodes.py                      89      5    94%   36, 74, 79, 152, 162\napp\\detection\\matched_fpr.py                  217     13    94%   75, 113, 168, 174, 177, 184, 191, 312, 352, 425, 428, 434, 482\napp\\detection\\single.py                        22      0   100%\napp\\evaluation\\__init__.py                      0      0   100%\napp\\evaluation\\bootstrap.py                   120      9    92%   39, 54, 58, 68, 109, 216, 240, 243, 248\napp\\evaluation\\comparison.py                   61      3    95%   73-74, 94\napp\\evaluation\\dm_test.py                      85      5    94%   66, 143, 147, 168, 172\napp\\evaluation\\event_eval.py                   81      0   100%\napp\\evaluation\\event_plots.py                  76      1    99%   157\napp\\evaluation\\event_registry.py              205     18    91%   37, 47, 51, 76, 78, 102, 147, 149, 170, 175, 213-217, 223, 264, 314\napp\\evaluation\\events.py                       93      0   100%\napp\\evaluation\\false_alarm.py                 102      8    92%   88, 91, 93, 95, 169, 171, 190, 204\napp\\evaluation\\final_audit.py                 100     28    72%   30, 51, 71, 102, 120-124, 152-161, 185-192, 200, 203-205, 212, 216, 219-221\napp\\evaluation\\fmea_cases.py                   47     47     0%   3-159\napp\\evaluation\\multi_event.py                 138     23    83%   33, 177, 179, 241-242, 244-245, 283-290, 296-307\napp\\evaluation\\pressure_sign_semantics.py     397      6    98%   169, 291, 491, 773, 779, 907\napp\\evaluation\\regime.py                       90      0   100%\napp\\evaluation\\residual_diagnostics.py        111      4    96%   151, 257, 273, 280\napp\\evaluation\\sensitivity.py                 100      1    99%   268\napp\\evaluation\\signal_feasibility.py          312     99    68%   143, 161-162, 172, 190-193, 204, 229, 248, 306-310, 348-359, 376, 392, 484-489, 497-498, 520-558, 587, 594-601, 605-610, 614-648, 652-677, 681-687\napp\\experiments\\__init__.py                     0      0   100%\napp\\experiments\\__main__.py                    21      1    95%   37\napp\\experiments\\reproduce.py                  115     18    84%   89, 110, 112, 126, 129, 183-184, 207, 209, 217-218, 220, 228, 231-235\napp\\experiments\\runner.py                     342     15    96%   219-234, 276, 296, 671, 675, 712-713, 765, 801\napp\\experiments\\store.py                       94      7    93%   71, 84, 135, 142, 196, 198, 200\napp\\experiments\\tracker.py                     73      1    99%   155\napp\\fmea\\__init__.py                            0      0   100%\napp\\fmea\\episode_evaluation.py                101      4    96%   166-167, 172-173\napp\\fmea\\interpreter.py                        99      2    98%   141-142\napp\\fmea\\knowledge_base.py                    108      4    96%   123, 127, 134, 204\napp\\fmea\\modes_v2.py                          173      0   100%\napp\\models\\__init__.py                          1      0   100%\napp\\models\\base.py                             50      1    98%   134\napp\\models\\baselines.py                        52      4    92%   54, 71, 77, 87\napp\\models\\elastic_net.py                     107      2    98%   233, 238\napp\\models\\metrics.py                          46      3    93%   71, 75, 116\napp\\models\\registry.py                         26      2    92%   52-53\napp\\models\\xgboost_nbm.py                     131      5    96%   96, 112, 129, 243, 286\napp\\residuals\\__init__.py                       0      0   100%\napp\\residuals\\engine.py                        59      3    95%   63, 92, 112\napp\\residuals\\ewma.py                         160      8    95%   194, 230-232, 243, 246, 277, 341\napp\\residuals\\fleet.py                         55      0   100%\napp\\residuals\\modes.py                         68      1    99%   90\napp\\residuals\\normalization.py                178     14    92%   120, 123, 136, 175, 200, 211, 224, 241, 249, 263, 269, 272, 283, 318\n-------------------------------------------------------------------------\nTOTAL                                        6279    424    93%\nRequired test coverage of 93% reached. Total coverage: 93.25%\n================= 620 passed, 10 warnings in 82.84s (0:01:22) =================\n",
+        "passed": true,
+        "returncode": 0
+      }
+    ],
+    "passed": true,
+    "tracked_worktree_clean": true
+  },
+  "raw_source_hashes_unchanged": true,
+  "residual_definition": "observed target minus predicted target",
+  "rq2_robustness_verdict": "SENSITIVE",
+  "sensitivity_settings": {
+    "control_limit_sigma": [
+      2.0,
+      3.0,
+      4.0
+    ],
+    "ewma_lambda": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "gap_handling": [
+      "continuous",
+      "reset"
+    ],
+    "headline_configuration_remains_fixed": true,
+    "one_factor_at_a_time": true,
+    "persistence_min_samples_posthoc_adr031": [
+      5,
+      10,
+      12,
+      20
+    ],
+    "persistence_min_samples_preregistered": [
+      2,
+      3,
+      6
+    ]
+  },
+  "signal_redundancy_verdict": "VERY_HIGH",
+  "targets": [
+    "gearbox_bearing_temperature",
+    "gearbox_oil_temperature"
+  ],
+  "xgboost_version": "3.4.0"
+}

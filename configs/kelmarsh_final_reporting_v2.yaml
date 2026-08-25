@@ -1,0 +1,54 @@
+reporting_version: 2.0.0
+study_id: kelmarsh-2022-2024-final-reporting
+experiment_id: EXP-20260824-002
+output_directory: outputs/kelmarsh_2022_2024/final_reporting_v2
+
+frozen_inputs:
+  final_results_directory: outputs/kelmarsh_2022_2024/final_results_v1
+  fuzzy_results_directory: outputs/kelmarsh_2022_2024/fuzzy_fmea_v2
+  reporting_v1_directory: outputs/kelmarsh_2022_2024/final_reporting_v1
+  fmea_v1_path: backend/app/fmea/rulesets/initial_v1.yaml
+  final_freeze_sha256: 977b94920f9d71dfa03d529fd87215034713cbb1813ee90702276868d8d07b36
+  fuzzy_v2_freeze_sha256: c5e6dcda96c16d9dde0e804680a4442bfc196ddd24829b9d586390c81ac9b281
+  fmea_v1_sha256: 1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740
+  event_registry_file_sha256: 8c9d72aa342843bbedc64eafedcc8b5a75ce6bd23fc001642e0eb2eb22a6081d
+  event_registry_content_hash: ac6089535884e48a53fd7991fc0e00412d13390d75e5552849e7f87e841bb375
+  model_binary_sha256: 2575e8b73f8be560a715b52e609b3e64693fa4590c64a820a4ef145a00e59e02
+  detector_artifact_sha256:
+    ewma_validation: d51e2d8f275b7808dd474568bbb488cb6ff8bdaffc7a0f4e092ea8a56f274cf2
+    detections_validation: 979e14704721be9e481803b12e082016b649a5bf6710e01a49b153510f0dfea0
+    ewma_monitoring: 41991931380b46234565bb33ce2d47ccc3829279e78aa0ae3146ee8f7de4adac
+    detections_monitoring: efdd724890a743c366d9f113133b8035246c8c368c8bd64d85c312d17c712019
+
+reporting_rules:
+  expected_interval_minutes: 10
+  days_per_year: 365.25
+  fixed_pre_event_windows_days: [30, 14, 7]
+  lead_time_lookback_days: 30
+  boundary_observation: closest_valid_timestamp_absolute_distance_tie_choose_earlier
+  alarm_hours: union_of_timestamp_level_persistence_qualified_alarm_mask
+  episode_count_and_duration: frozen_final_episode_representation
+  background_exclusion: existing_first_milestone_minus_30_days_through_registered_case_end
+  rate_ratio_zero_denominator: positive_numerator_Inf_both_zero_NaN_no_epsilon
+  exact_tie_definition: exact_equality_of_unrounded_frozen_support_values
+  all_zero_fuzzy_state: OUTSIDE_FMEA_RULE_COVERAGE
+  positive_tie_fuzzy_state: OVERLAPPING_CANDIDATE_SUPPORT
+  unique_positive_fuzzy_state: LEADING_RULE_SUPPORT_PATTERN
+  fmea_005: NOT_EVALUABLE
+  k4_2023_anchors:
+    first_warning_milestone_id: K4-2023-GEARBOX-M001
+    final_intervention_milestone_id: K4-2023-GEARBOX-M025
+    final_intervention_basis: final_chronological_registered_gearbox_exchange_intervention
+
+figure_policy:
+  rq1_main_figure: outputs/kelmarsh_2022_2024/final_results_v1/plots/rq1_xgb_turbine_performance.png
+  rq1_source: frozen_healthy_validation_results_only
+  rq1_new_figure_generated: false
+  optional_thermal_residual_state_figure: NOT_GENERATED_REDUNDANT
+  optional_trajectory_allowed_fields: [oil_normalised_ewma, bearing_normalised_ewma, objective_landmark]
+  optional_trajectory_new_statistics: NONE
+
+interpretation_ceiling: >-
+  Registered status/maintenance timestamps are not true physical fault onset.
+  Alarm enrichment is descriptive, fuzzy support is candidate compatibility, and
+  the available evidence cannot establish causal or unique mechanism diagnosis.

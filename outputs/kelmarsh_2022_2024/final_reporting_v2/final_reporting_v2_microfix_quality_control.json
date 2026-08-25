@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "overall_status": "PASSED",
+  "completed_at_utc": "2026-08-25T17:08:38.9576953Z",
+  "final_test_run": {
+    "command": ".venv\\Scripts\\python.exe -m pytest --basetemp C:\\Users\\mokhles.khedhri.993\\AppData\\Local\\Temp\\wind-gearbox-final-microfix-pytest -p no:cacheprovider",
+    "git_path_added_for_provenance_tests": "C:\\Users\\mokhles.khedhri.993\\AppData\\Local\\Programs\\Git\\cmd",
+    "collected": 677,
+    "passed": 677,
+    "failed": 0,
+    "errors": 0,
+    "warnings": 10,
+    "coverage_percent": 93.54,
+    "previous_audited_coverage_percent": 93.51,
+    "coverage_required_percent": 93.0,
+    "coverage_gate": "PASSED",
+    "coverage_non_regression": "PASSED",
+    "elapsed_seconds": 81.72
+  },
+  "focused_reporting_tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest tests\\test_final_reporting.py -q --no-cov -p no:cacheprovider",
+    "passed": 29,
+    "failed": 0,
+    "status": "PASSED",
+    "requested_regression_conditions_covered": [
+      "all-zero plus persistent-alarm narrative",
+      "all-zero plus no-persistent-alarm narrative",
+      "exact positive tie",
+      "very-close-but-not-equal supports are not an exact tie",
+      "whole-case PARTIAL / LIMITED evidence classification",
+      "K4 truncated-landmark disclosure",
+      "RQ1 figure uses frozen validation output",
+      "optional figure policy introduces no new statistic"
+    ]
+  },
+  "static_checks": {
+    "ruff_lint": {
+      "command": ".venv\\Scripts\\ruff.exe check . ..\\scripts",
+      "outcome": "All checks passed!",
+      "status": "PASSED"
+    },
+    "ruff_format": {
+      "command": ".venv\\Scripts\\ruff.exe format --check . ..\\scripts",
+      "outcome": "141 files already formatted",
+      "status": "PASSED"
+    },
+    "mypy": {
+      "command": ".venv\\Scripts\\mypy.exe",
+      "outcome": "Success: no issues found in 71 source files",
+      "status": "PASSED"
+    },
+    "architecture": {
+      "command": ".venv\\Scripts\\lint-imports.exe",
+      "outcome": "1 contract kept, 0 broken; 70 files and 207 dependencies analysed",
+      "status": "PASSED"
+    }
+  },
+  "scope_checks": {
+    "unit_and_integration_tests": "PASSED",
+    "existing_leakage_tests": "PASSED_WITHIN_FULL_SUITE",
+    "reproduction_tests": "PASSED_WITHIN_FULL_SUITE",
+    "architecture_checks": "PASSED",
+    "figure_audit": "PASSED",
+    "frozen_artifact_integrity": "PASSED",
+    "scientific_numerical_diff": "NO_SCIENTIFIC_NUMERICAL_DIFFERENCE",
+    "model_artifact_unchanged": true,
+    "detector_artifacts_unchanged": true,
+    "fmea_v1_unchanged": true,
+    "fuzzy_v2_unchanged": true,
+    "event_registry_unchanged": true,
+    "monitoring_parameters_recomputed_or_changed": false,
+    "new_metric_model_rule_threshold_or_statistic": "NONE"
+  },
+  "superseded_diagnostic_runs": [
+    "A reporting-only focused run passed all 29 tests but triggered the project-wide coverage threshold because only one module was executed; it was rerun with --no-cov.",
+    "The first complete 677-test run passed at 93.45% coverage; branch assertions were added and the final complete run superseded it at 93.54%."
+  ],
+  "warning_note": "The 10 final passing-run warnings comprise existing joblib/NumPy deprecations and NumPy correlation runtime warnings; no reporting assertion failed."
+}

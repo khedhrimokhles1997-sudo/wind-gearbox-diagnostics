@@ -1,0 +1,66 @@
+reporting_version: 1.0.0
+study_id: kelmarsh-2022-2024-final-reporting
+experiment_id: EXP-20260824-002
+output_directory: outputs/kelmarsh_2022_2024/final_reporting_v1
+
+frozen_inputs:
+  final_results_directory: outputs/kelmarsh_2022_2024/final_results_v1
+  fuzzy_results_directory: outputs/kelmarsh_2022_2024/fuzzy_fmea_v2
+  pressure_results_directory: outputs/kelmarsh_2022_2024/pressure_sign_audit_v1
+  fmea_v1_path: backend/app/fmea/rulesets/initial_v1.yaml
+  final_freeze_sha256: 977b94920f9d71dfa03d529fd87215034713cbb1813ee90702276868d8d07b36
+  fuzzy_v2_freeze_sha256: c5e6dcda96c16d9dde0e804680a4442bfc196ddd24829b9d586390c81ac9b281
+  fmea_v1_sha256: 1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740
+  event_registry_hash: ac6089535884e48a53fd7991fc0e00412d13390d75e5552849e7f87e841bb375
+  pressure_decision_hash: 898040c55f1b8cddf7444cd462c5f0502dd7f0117d342f321c4578eb1c026239
+  model_binary_sha256: 2575e8b73f8be560a715b52e609b3e64693fa4590c64a820a4ef145a00e59e02
+  model_metadata_sha256: 0e4c3ef2a2c1a7d965a346bf04a02433b85d444e2f5db472b3658a116ad8c491
+  detector_artifact_sha256:
+    ewma_validation: d51e2d8f275b7808dd474568bbb488cb6ff8bdaffc7a0f4e092ea8a56f274cf2
+    detections_validation: 979e14704721be9e481803b12e082016b649a5bf6710e01a49b153510f0dfea0
+    ewma_test: 41991931380b46234565bb33ce2d47ccc3829279e78aa0ae3146ee8f7de4adac
+    detections_test: efdd724890a743c366d9f113133b8035246c8c368c8bd64d85c312d17c712019
+
+reporting_rules:
+  expected_interval_minutes: 10
+  days_per_year: 365.25
+  fixed_pre_event_windows_days: [30, 14, 7]
+  lead_time_lookback_days: 30
+  primary_registered_milestone: first_chronological_registry_milestone
+  episode_window_inclusion: original_persistence_qualified_episode_overlaps_window
+  occupied_time: valid_alarm_samples_from_original_episode_clipped_to_window
+  valid_time: paired_observed_ewma_timestamps_times_expected_interval
+  background_exclusion: >-
+    Exclude, for every eligible monitoring case on the same turbine, the interval
+    from 30 days before its first registered milestone through the registered case end.
+  background_episode_count: >-
+    Count each original persistence-qualified episode once when at least one of its
+    valid alarm samples lies outside every excluded interval; do not split or merge it.
+  boundary_observation: closest_valid_timestamp_absolute_distance_tie_choose_earlier
+  major_milestones: >-
+    First case milestone plus the first occurrence of each distinct non-placeholder
+    maintenance comment; selection is registry-only and independent of fuzzy values.
+  recovery_landmark: explicit_registered_recovery_only
+  coverage_trend: >-
+    INCREASES for monotonically non-decreasing 30/14/7 coverage with at least one
+    strict increase; DECREASES for the converse; APPROXIMATELY_SIMILAR only when all
+    three observed coverages are equal; otherwise NON_MONOTONIC.
+  candidate_order: support_descending_then_rule_id_ascending
+  exact_tie_tolerance: 1.0e-12
+  candidate_behaviour: >-
+    Use chronological objective landmarks after duplicate timestamps are removed.
+    INSUFFICIENT_DATA if fewer than two exist; PERSISTENT_OVERLAP if every margin is
+    an exact tie; PERSISTENT_SEPARATION if every margin is positive and the leading
+    rule is unchanged; EARLY_SEPARATION_THEN_CONVERGENCE if the first margin is
+    positive and the final margin is an exact tie or smaller; otherwise
+    VARIABLE_OR_UNSTABLE.
+  final_verdict_logic: >-
+    A only if every core case supports detection, physical interpretation, and unique
+    mechanism isolation; B if every core case supports detection and at least two core
+    cases show persistent candidate separation; C if at least one core case supports
+    detection but neither A nor B applies; otherwise D.
+
+interpretation_ceiling: >-
+  Registered status/maintenance timestamps are not true physical fault onset.
+  Alarm enrichment is descriptive, fuzzy support is candidate compatibility, and
+  the available evidence cannot establish causal or unique mechanism diagnosis.

@@ -1,0 +1,1118 @@
+{
+  "byte_identical_scientific_reporting_tables": [
+    {
+      "after_sha256": "1efd807f421c01b58abd0a1fd64d87f9154e26057fa823556b087e172132ae5d",
+      "before_sha256": "1efd807f421c01b58abd0a1fd64d87f9154e26057fa823556b087e172132ae5d",
+      "domain": "RQ2_ALARM_BURDEN",
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_alarm_burden.csv",
+      "status": "BYTE_IDENTICAL"
+    },
+    {
+      "after_sha256": "5ef2f88c6ece6fcf8721093fabf8c9ab668997bd0c6b16c5eb954c5ba921812e",
+      "before_sha256": "5ef2f88c6ece6fcf8721093fabf8c9ab668997bd0c6b16c5eb954c5ba921812e",
+      "domain": "RQ3_EVENT_WINDOWS",
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_event_windows.csv",
+      "status": "BYTE_IDENTICAL"
+    },
+    {
+      "after_sha256": "9a03f6efad3b9f93b7fb80c58e3a80bc4963434919238f34f89e897cfd9fbbaf",
+      "before_sha256": "9a03f6efad3b9f93b7fb80c58e3a80bc4963434919238f34f89e897cfd9fbbaf",
+      "domain": "RQ3_BACKGROUND",
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_background_comparison.csv",
+      "status": "BYTE_IDENTICAL"
+    },
+    {
+      "after_sha256": "fec666ff2270654b2e6687ed9ae0be3fcfd525a02a0316b33eaffe0050ef94c7",
+      "before_sha256": "fec666ff2270654b2e6687ed9ae0be3fcfd525a02a0316b33eaffe0050ef94c7",
+      "domain": "RQ3_LEAD_TIMES",
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_lead_times.csv",
+      "status": "BYTE_IDENTICAL"
+    },
+    {
+      "after_sha256": "814415e62a640f16ace8ce70e619774a0b4dc12dfe237933cd24f7fb91508186",
+      "before_sha256": "814415e62a640f16ace8ce70e619774a0b4dc12dfe237933cd24f7fb91508186",
+      "domain": "K4_LONGITUDINAL",
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/k4_2023_longitudinal_reporting.csv",
+      "status": "BYTE_IDENTICAL"
+    }
+  ],
+  "checked_domains": {
+    "FUZZY": "S001-S004, residual landmarks, maximum, margin, ordering, ties, all-zero states, alarm state, FMEA-005",
+    "RQ1": "RMSE, MAE, R2, XGBoost/OLS rows, residual centre",
+    "RQ2": "episode count/rate, alarm hours/rate, occupancy, duration, Pearson, Spearman, sensitivity verdict",
+    "RQ3": "lead times, 30/14/7 exposure, coverage, occupancy, counts, rates, ratios, corroboration inputs"
+  },
+  "comparison": "PRE_MICROFIX_REPORTING_V2_VERSUS_POST_MICROFIX_REPORTING_V2",
+  "exact_positive_ties_after": [
+    [
+      "K5-2023-COOLING",
+      "30_DAY_PRE_EVENT_BOUNDARY",
+      "FMEA-001|FMEA-003"
+    ],
+    [
+      "K5-2023-COOLING",
+      "REGISTERED_EVENT_MAINTENANCE_MILESTONE",
+      "FMEA-001|FMEA-003"
+    ],
+    [
+      "K6-2024-GEAR-SPEED",
+      "30_DAY_PRE_EVENT_BOUNDARY",
+      "FMEA-001|FMEA-002|FMEA-004"
+    ]
+  ],
+  "exact_positive_ties_before": [
+    [
+      "K5-2023-COOLING",
+      "30_DAY_PRE_EVENT_BOUNDARY",
+      "FMEA-001|FMEA-003"
+    ],
+    [
+      "K5-2023-COOLING",
+      "REGISTERED_EVENT_MAINTENANCE_MILESTONE",
+      "FMEA-001|FMEA-003"
+    ],
+    [
+      "K6-2024-GEAR-SPEED",
+      "30_DAY_PRE_EVENT_BOUNDARY",
+      "FMEA-001|FMEA-002|FMEA-004"
+    ]
+  ],
+  "exact_positive_ties_unchanged": true,
+  "floating_point_comparison_policy": "Exact serialized SHA-256 identity for unchanged tables and exact Python equality for reconstructed/current fuzzy values; no tolerance, epsilon, rounding or isclose operation is used to classify current ties.",
+  "frozen_scientific_artifact_sha256": {
+    "detections_monitoring": "efdd724890a743c366d9f113133b8035246c8c368c8bd64d85c312d17c712019",
+    "detections_validation": "979e14704721be9e481803b12e082016b649a5bf6710e01a49b153510f0dfea0",
+    "event_registry_file": "8c9d72aa342843bbedc64eafedcc8b5a75ce6bd23fc001642e0eb2eb22a6081d",
+    "ewma_monitoring": "41991931380b46234565bb33ce2d47ccc3829279e78aa0ae3146ee8f7de4adac",
+    "ewma_validation": "d51e2d8f275b7808dd474568bbb488cb6ff8bdaffc7a0f4e092ea8a56f274cf2",
+    "final_pre_results_freeze": "977b94920f9d71dfa03d529fd87215034713cbb1813ee90702276868d8d07b36",
+    "fmea_v1_yaml": "1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740",
+    "fuzzy_v2_freeze": "c5e6dcda96c16d9dde0e804680a4442bfc196ddd24829b9d586390c81ac9b281",
+    "model_binary": "2575e8b73f8be560a715b52e609b3e64693fa4590c64a820a4ef145a00e59e02"
+  },
+  "fuzzy_landmark_audit": {
+    "csv_hash_change_expected_reason": "Narrative and reporting-semantics columns were corrected.",
+    "current_csv_sha256": "58e54ed48412868c1129820ce1533d9478036032aece66f1acc6f68b39adea76",
+    "previous_csv_sha256": "3a739372709e6709442089916adee864e7ef4e915981ace0cc642c2a1197a8fc",
+    "prior_classification_reconstruction": "Applied only inside this audit using the setting recorded by the immutable pre-microfix audit; it is not used by current reporting logic.",
+    "rows": [
+      {
+        "after": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.020537374676903055,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.020537374676903055,
+            "TiedPositiveCandidates": "FMEA-002"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 29503.183333333334,
+            "BearingNormalisedEWMAResidual": 0.024629050677310013,
+            "CandidateMargin": 0.020537374676903055,
+            "MaxSupport": 0.020537374676903055,
+            "OilNormalisedEWMAResidual": -0.12239949372966119,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.020537374676903055,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.020537374676903055,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.020537374676903055,
+            "TiedPositiveCandidates": "FMEA-002"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 29503.183333333334,
+            "BearingNormalisedEWMAResidual": 0.024629050677310013,
+            "CandidateMargin": 0.020537374676903055,
+            "MaxSupport": 0.020537374676903055,
+            "OilNormalisedEWMAResidual": -0.12239949372966119,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.020537374676903055,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K4-2023-GEARBOX",
+          "30_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.020537374676903055,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.020537374676903055,
+            "TiedPositiveCandidates": "FMEA-002"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 6463.183333333333,
+            "BearingNormalisedEWMAResidual": 0.024629050677310013,
+            "CandidateMargin": 0.020537374676903055,
+            "MaxSupport": 0.020537374676903055,
+            "OilNormalisedEWMAResidual": -0.12239949372966119,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.020537374676903055,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.020537374676903055,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.020537374676903055,
+            "TiedPositiveCandidates": "FMEA-002"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 6463.183333333333,
+            "BearingNormalisedEWMAResidual": 0.024629050677310013,
+            "CandidateMargin": 0.020537374676903055,
+            "MaxSupport": 0.020537374676903055,
+            "OilNormalisedEWMAResidual": -0.12239949372966119,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.020537374676903055,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K4-2023-GEARBOX",
+          "14_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 3.183333333333333,
+            "BearingNormalisedEWMAResidual": -0.39459903654716766,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -1.0311518502111792,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 3.183333333333333,
+            "BearingNormalisedEWMAResidual": -0.39459903654716766,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -1.0311518502111792,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K4-2023-GEARBOX",
+          "7_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": null,
+        "before": null,
+        "differences": [],
+        "key": [
+          "K4-2023-GEARBOX",
+          "FIRST_PERSISTENCE_QUALIFIED_COORDINATED_EPISODE"
+        ],
+        "status": "NOT_EVALUATED_NO_NUMERICAL_LANDMARK"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.1724646988172955,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.1724646988172955,
+            "TiedPositiveCandidates": "FMEA-002"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 3.183333333333333,
+            "BearingNormalisedEWMAResidual": 0.20682496541270215,
+            "CandidateMargin": 0.1724646988172955,
+            "MaxSupport": 0.1724646988172955,
+            "OilNormalisedEWMAResidual": -0.46686620787139077,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.1724646988172955,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.1724646988172955,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.1724646988172955,
+            "TiedPositiveCandidates": "FMEA-002"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 3.183333333333333,
+            "BearingNormalisedEWMAResidual": 0.20682496541270215,
+            "CandidateMargin": 0.1724646988172955,
+            "MaxSupport": 0.1724646988172955,
+            "OilNormalisedEWMAResidual": -0.46686620787139077,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.1724646988172955,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K4-2023-GEARBOX",
+          "REGISTERED_EVENT_MAINTENANCE_MILESTONE"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OVERLAPPING_CANDIDATE_SUPPORT",
+            "MaxSupport": 0.41001261659639715,
+            "TiedPositiveCandidates": "FMEA-001|FMEA-003"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.25,
+            "BearingNormalisedEWMAResidual": 0.026763666320032048,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.41001261659639715,
+            "OilNormalisedEWMAResidual": 0.5038168651939103,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.41001261659639715,
+            "S002": 0.022317362132373623,
+            "S003": 0.41001261659639715,
+            "S004": 0.022317362132373623
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OVERLAPPING_CANDIDATE_SUPPORT",
+            "MaxSupport": 0.41001261659639715,
+            "TiedPositiveCandidates": "FMEA-001|FMEA-003"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.25,
+            "BearingNormalisedEWMAResidual": 0.026763666320032048,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.41001261659639715,
+            "OilNormalisedEWMAResidual": 0.5038168651939103,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.41001261659639715,
+            "S002": 0.022317362132373623,
+            "S003": 0.41001261659639715,
+            "S004": 0.022317362132373623
+          }
+        },
+        "differences": [],
+        "key": [
+          "K5-2023-COOLING",
+          "30_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.25,
+            "BearingNormalisedEWMAResidual": -8.02875201008685,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.701730796601238,
+            "RawCoordinatedState": -1.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.25,
+            "BearingNormalisedEWMAResidual": -8.02875201008685,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.701730796601238,
+            "RawCoordinatedState": -1.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K5-2023-COOLING",
+          "14_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.4298260366523496,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.4298260366523496,
+            "TiedPositiveCandidates": "FMEA-001"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.25,
+            "BearingNormalisedEWMAResidual": -2.7074143499565633,
+            "CandidateMargin": 0.4298260366523496,
+            "MaxSupport": 0.4298260366523496,
+            "OilNormalisedEWMAResidual": 0.5281632749805789,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.4298260366523496,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.4298260366523496,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.4298260366523496,
+            "TiedPositiveCandidates": "FMEA-001"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.25,
+            "BearingNormalisedEWMAResidual": -2.7074143499565633,
+            "CandidateMargin": 0.4298260366523496,
+            "MaxSupport": 0.4298260366523496,
+            "OilNormalisedEWMAResidual": 0.5281632749805789,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.4298260366523496,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K5-2023-COOLING",
+          "7_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.0,
+            "BearingNormalisedEWMAResidual": -7.899578091395405,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.571719239802771,
+            "RawCoordinatedState": -1.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.0,
+            "BearingNormalisedEWMAResidual": -7.899578091395405,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.571719239802771,
+            "RawCoordinatedState": -1.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K5-2023-COOLING",
+          "FIRST_PERSISTENCE_QUALIFIED_COORDINATED_EPISODE"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OVERLAPPING_CANDIDATE_SUPPORT",
+            "MaxSupport": 0.0007205276795309978,
+            "TiedPositiveCandidates": "FMEA-001|FMEA-003"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.25,
+            "BearingNormalisedEWMAResidual": -0.03965670888569239,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0007205276795309978,
+            "OilNormalisedEWMAResidual": 0.0008853727473076486,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0007205276795309978,
+            "S002": 0.0,
+            "S003": 0.0007205276795309978,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OVERLAPPING_CANDIDATE_SUPPORT",
+            "MaxSupport": 0.0007205276795309978,
+            "TiedPositiveCandidates": "FMEA-001|FMEA-003"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.25,
+            "BearingNormalisedEWMAResidual": -0.03965670888569239,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0007205276795309978,
+            "OilNormalisedEWMAResidual": 0.0008853727473076486,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0007205276795309978,
+            "S002": 0.0,
+            "S003": 0.0007205276795309978,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K5-2023-COOLING",
+          "REGISTERED_EVENT_MAINTENANCE_MILESTONE"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.8359244741992772,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.8359244741992772,
+            "TiedPositiveCandidates": "FMEA-001"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.38333333333333336,
+            "BearingNormalisedEWMAResidual": -4.165431402662345,
+            "CandidateMargin": 0.8359244741992772,
+            "MaxSupport": 0.8359244741992772,
+            "OilNormalisedEWMAResidual": 1.0271704603288259,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.8359244741992772,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.8359244741992772,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.8359244741992772,
+            "TiedPositiveCandidates": "FMEA-001"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.38333333333333336,
+            "BearingNormalisedEWMAResidual": -4.165431402662345,
+            "CandidateMargin": 0.8359244741992772,
+            "MaxSupport": 0.8359244741992772,
+            "OilNormalisedEWMAResidual": 1.0271704603288259,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.8359244741992772,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K4-2024-LOW-PRESSURE",
+          "30_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.38333333333333336,
+            "BearingNormalisedEWMAResidual": -3.9814030259750437,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -0.17804632206697113,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.38333333333333336,
+            "BearingNormalisedEWMAResidual": -3.9814030259750437,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -0.17804632206697113,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K4-2024-LOW-PRESSURE",
+          "14_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.38333333333333336,
+            "BearingNormalisedEWMAResidual": -4.4275637756563695,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -0.060753865914919505,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.38333333333333336,
+            "BearingNormalisedEWMAResidual": -4.4275637756563695,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -0.060753865914919505,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K4-2024-LOW-PRESSURE",
+          "7_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.0,
+            "BearingNormalisedEWMAResidual": -8.332592649884623,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.5060906877954245,
+            "RawCoordinatedState": -1.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.0,
+            "BearingNormalisedEWMAResidual": -8.332592649884623,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.5060906877954245,
+            "RawCoordinatedState": -1.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K4-2024-LOW-PRESSURE",
+          "FIRST_PERSISTENCE_QUALIFIED_COORDINATED_EPISODE"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.1789827687552158,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.1789827687552158,
+            "TiedPositiveCandidates": "FMEA-001"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.38333333333333336,
+            "BearingNormalisedEWMAResidual": -3.2501466833103714,
+            "CandidateMargin": 0.1789827687552158,
+            "MaxSupport": 0.1789827687552158,
+            "OilNormalisedEWMAResidual": 0.21993112852608684,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.1789827687552158,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.1789827687552158,
+            "ExactTie": "NO",
+            "FuzzyState": "LEADING_RULE_SUPPORT_PATTERN",
+            "MaxSupport": 0.1789827687552158,
+            "TiedPositiveCandidates": "FMEA-001"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.38333333333333336,
+            "BearingNormalisedEWMAResidual": -3.2501466833103714,
+            "CandidateMargin": 0.1789827687552158,
+            "MaxSupport": 0.1789827687552158,
+            "OilNormalisedEWMAResidual": 0.21993112852608684,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.1789827687552158,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K4-2024-LOW-PRESSURE",
+          "REGISTERED_EVENT_MAINTENANCE_MILESTONE"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OVERLAPPING_CANDIDATE_SUPPORT",
+            "MaxSupport": 1.0,
+            "TiedPositiveCandidates": "FMEA-001|FMEA-002|FMEA-004"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 4.083333333333333,
+            "BearingNormalisedEWMAResidual": 1.3815620839140266,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 1.0,
+            "OilNormalisedEWMAResidual": 1.6970989883320753,
+            "RawCoordinatedState": 0.0,
+            "S001": 1.0,
+            "S002": 1.0,
+            "S003": 0.0,
+            "S004": 1.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "NO",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OVERLAPPING_CANDIDATE_SUPPORT",
+            "MaxSupport": 1.0,
+            "TiedPositiveCandidates": "FMEA-001|FMEA-002|FMEA-004"
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 4.083333333333333,
+            "BearingNormalisedEWMAResidual": 1.3815620839140266,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 1.0,
+            "OilNormalisedEWMAResidual": 1.6970989883320753,
+            "RawCoordinatedState": 0.0,
+            "S001": 1.0,
+            "S002": 1.0,
+            "S003": 0.0,
+            "S004": 1.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K6-2024-GEAR-SPEED",
+          "30_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 4.083333333333333,
+            "BearingNormalisedEWMAResidual": -4.669186241766235,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.1382972114743497,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 4.083333333333333,
+            "BearingNormalisedEWMAResidual": -4.669186241766235,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.1382972114743497,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K6-2024-GEAR-SPEED",
+          "14_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 4.083333333333333,
+            "BearingNormalisedEWMAResidual": -0.7336075440867545,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -1.1008064697925801,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 4.083333333333333,
+            "BearingNormalisedEWMAResidual": -0.7336075440867545,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -1.1008064697925801,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K6-2024-GEAR-SPEED",
+          "7_DAY_PRE_EVENT_BOUNDARY"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.0,
+            "BearingNormalisedEWMAResidual": -8.518892803759734,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.572231212338278,
+            "RawCoordinatedState": -1.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 0.0,
+            "BearingNormalisedEWMAResidual": -8.518892803759734,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -3.572231212338278,
+            "RawCoordinatedState": -1.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K6-2024-GEAR-SPEED",
+          "FIRST_PERSISTENCE_QUALIFIED_COORDINATED_EPISODE"
+        ],
+        "status": "IDENTICAL"
+      },
+      {
+        "after": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 4.083333333333333,
+            "BearingNormalisedEWMAResidual": -1.6172264556598979,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -1.234336423504768,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "before": {
+          "classification": {
+            "AllZero": "YES",
+            "CandidateMargin": 0.0,
+            "ExactTie": "YES",
+            "FuzzyState": "OUTSIDE_FMEA_RULE_COVERAGE",
+            "MaxSupport": 0.0,
+            "TiedPositiveCandidates": null
+          },
+          "numerical_values": {
+            "AbsoluteTemporalOffsetMinutes": 4.083333333333333,
+            "BearingNormalisedEWMAResidual": -1.6172264556598979,
+            "CandidateMargin": 0.0,
+            "MaxSupport": 0.0,
+            "OilNormalisedEWMAResidual": -1.234336423504768,
+            "RawCoordinatedState": 0.0,
+            "S001": 0.0,
+            "S002": 0.0,
+            "S003": 0.0,
+            "S004": 0.0
+          }
+        },
+        "differences": [],
+        "key": [
+          "K6-2024-GEAR-SPEED",
+          "REGISTERED_EVENT_MAINTENANCE_MILESTONE"
+        ],
+        "status": "IDENTICAL"
+      }
+    ],
+    "scientific_numerical_fingerprint_after": "a435648219a90bb565da878d5986dcfc9752bf18d25c7a984e2de16a5b55db8d",
+    "scientific_numerical_fingerprint_before_reconstructed": "a435648219a90bb565da878d5986dcfc9752bf18d25c7a984e2de16a5b55db8d"
+  },
+  "intended_non_scientific_reporting_changes": [
+    "Exact ties now use exact equality without tolerance.",
+    "All-zero narratives now depend on the persistence-qualified alarm state.",
+    "Whole-case PhysicalInterpretation now summarises all objective landmarks.",
+    "K4 left-truncation disclosure and figure presentation were strengthened."
+  ],
+  "previous_reporting_freeze_sha256": "055f65cc97956c44198a5debed2ea13e34d9b0c8735ba2a42bd197f413d6ce37",
+  "rq1_results_sha256_after": "023796a60e555a7a20f7c7de44e80e3d9e43d6b994c61a6a5811db213fb3fa0a",
+  "rq1_results_sha256_before": "023796a60e555a7a20f7c7de44e80e3d9e43d6b994c61a6a5811db213fb3fa0a",
+  "rq2_redundancy_sha256_after": "07abf399725eba5fecdd0e0c5623a866101aa957b25623c955b09257b9507a2d",
+  "rq2_redundancy_sha256_before": "07abf399725eba5fecdd0e0c5623a866101aa957b25623c955b09257b9507a2d",
+  "rq2_robustness_verdict_after": "SENSITIVE",
+  "rq2_robustness_verdict_before": "SENSITIVE",
+  "schema_version": "1.0.0",
+  "scientific_numerical_difference_count": 0,
+  "status": "NO_SCIENTIFIC_NUMERICAL_DIFFERENCE",
+  "unexpected_differences": []
+}

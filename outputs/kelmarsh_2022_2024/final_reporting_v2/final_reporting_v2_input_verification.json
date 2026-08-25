@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "reporting_version": "2.0.0",
+  "audit_phase": "PRE_EDIT_CURRENT_STATE",
+  "created_at_utc": "2026-08-25T12:57:39.4264273Z",
+  "audit_result": "CORRECTIONS_REQUIRED",
+  "repository": {
+    "branch": "refactor/kelmarsh-2022-2024-multievent",
+    "head_commit": "96fbbf34b6cd7a11897df6a9c1bee34b1ca6107f",
+    "head_subject": "Add exploratory fuzzy FMEA v2",
+    "working_tree_clean": false,
+    "pre_existing_modified_files": [
+      "backend/tests/test_final_audit.py",
+      "backend/tests/test_fuzzy_fmea_v2.py"
+    ],
+    "pre_existing_untracked_paths": [
+      "backend/app/evaluation/final_reporting.py",
+      "backend/tests/test_final_reporting.py",
+      "configs/kelmarsh_final_reporting_v1.yaml",
+      "outputs/",
+      "scripts/run_final_reporting_enhancement.py"
+    ]
+  },
+  "reporting_package_audit": {
+    "final_reporting_v1_exists": true,
+    "final_reporting_v1_verification_passed": true,
+    "final_reporting_v1_verification_sha256": "dd3ae934ae3b7e477222f584a2b5625cecddd81cb3c84dd9a818d049385d33d7",
+    "final_reporting_v2_existed_before_this_audit": false,
+    "final_reporting_v2_had_passed_before_this_audit": false,
+    "zero_support_correction_complete": false,
+    "zero_support_audit_finding": "Reporting-v1 interpretation-audit wording identifies no positive support, but rq3_fuzzy_landmarks.csv and final_rq3_cross_case.csv still assign deterministic FMEA-001/gear_teeth_wear and FMEA-002/hss_bearing_failure labels when all four supports equal zero.",
+    "k4_2023_longitudinal_reporting_complete": false,
+    "k4_2023_audit_finding": "No k4_2023_longitudinal_reporting.csv or markdown exists, and no paired first-warning/final-intervention window table exists. The existing full case timeline does not provide the required dual-anchor data-coverage audit."
+  },
+  "configuration_sha256": {
+    "configs/kelmarsh_2022_2024_v2.yaml": "6b4d1a298111bb674a8b7a93a6ef6b58218c7ed898804ca22badcd7ab4a805f4",
+    "configs/kelmarsh_final_results_v1.yaml": "9a4bb7a69e23dbd7a8279d17ef23626ed8ea1c6e50f697dccc289e62320a9671",
+    "configs/kelmarsh_final_reporting_v1.yaml": "1e314a8bf1736b338fa570f77871e123ba48850202d6aba8074d54c92e92ec0e",
+    "configs/kelmarsh_fuzzy_fmea_v2.yaml": "1e45b0f3973679c09c8b4b3ed9b247ba2f3115b3c8009668d32e3c1c65fa0713",
+    "configs/kelmarsh_2022_2024_event_selection_v1.yaml": "a578b3aa6dccf5bc4605cb993736c9a614ca089aa6846f343af2beeeec639239",
+    "configs/kelmarsh_pressure_sign_audit_v1.yaml": "23281c8e8d880b9a74d72cbf13e0395f8721182233163d68eb67b36d21bb569a"
+  },
+  "frozen_scientific_artifact_sha256": {
+    "model_binary": "2575e8b73f8be560a715b52e609b3e64693fa4590c64a820a4ef145a00e59e02",
+    "ewma_validation": "d51e2d8f275b7808dd474568bbb488cb6ff8bdaffc7a0f4e092ea8a56f274cf2",
+    "detections_validation": "979e14704721be9e481803b12e082016b649a5bf6710e01a49b153510f0dfea0",
+    "ewma_monitoring": "41991931380b46234565bb33ce2d47ccc3829279e78aa0ae3146ee8f7de4adac",
+    "detections_monitoring": "efdd724890a743c366d9f113133b8035246c8c368c8bd64d85c312d17c712019",
+    "fmea_v1_yaml": "1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740",
+    "fuzzy_v2_freeze": "c5e6dcda96c16d9dde0e804680a4442bfc196ddd24829b9d586390c81ac9b281",
+    "final_pre_results_freeze": "977b94920f9d71dfa03d529fd87215034713cbb1813ee90702276868d8d07b36",
+    "event_registry_file": "8c9d72aa342843bbedc64eafedcc8b5a75ce6bd23fc001642e0eb2eb22a6081d",
+    "event_registry_content": "ac6089535884e48a53fd7991fc0e00412d13390d75e5552849e7f87e841bb375",
+    "raw_source_verification_record": "c265779842ab7181a1c9c340d1df942fa0769210c7222c1c117680205e30af6f"
+  },
+  "previous_reporting_artifact_sha256": {
+    "final_reporting_v1_input_verification": "dd3ae934ae3b7e477222f584a2b5625cecddd81cb3c84dd9a818d049385d33d7",
+    "final_reporting_v1_results_markdown": "729f5c69910037f20f821b01f7a0de0aad3013644361a6897a07711e62df12a9"
+  },
+  "frozen_status_at_audit": {
+    "MODEL_UNCHANGED": true,
+    "DETECTOR_UNCHANGED": true,
+    "FMEA_V1_UNCHANGED": true,
+    "FUZZY_V2_UNCHANGED": true,
+    "EVENT_REGISTRY_UNCHANGED": true,
+    "PRESSURE_BRANCH_UNCHANGED": true,
+    "FREEZE_RECORDS_UNCHANGED": true,
+    "RAW_SOURCE_HASHES_UNCHANGED": true
+  },
+  "reporting_corrections_required": [
+    "Apply the exact all-zero fuzzy reporting state without modifying fuzzy support values or rules.",
+    "Create K4-2023 first-warning and final-intervention views with requested versus observed exposure and left truncation.",
+    "Separate DataCoveragePct from AlarmOccupancyPct in every table, figure and caption.",
+    "Add raw exposure and episode counts beside every pre-event/background rate ratio.",
+    "Add boundary availability, absolute time offset, fuzzy state and alarm state.",
+    "Add coordinated persistent-episode shading to temporal case figures.",
+    "Generate the evidence-ladder, Chapter 4/5 evidence packages and literature-principle evidence map.",
+    "Run complete quality control and create the reporting-v2 freeze manifest and digest."
+  ],
+  "scope_decision": "PROCEED_WITH_REPORTING_ONLY_V2",
+  "scientific_method_changes_authorized": false
+}

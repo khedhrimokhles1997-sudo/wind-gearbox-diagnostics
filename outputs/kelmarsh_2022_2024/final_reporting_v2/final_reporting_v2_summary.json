@@ -1,0 +1,29 @@
+{
+  "figure_files": [
+    "figure_a_rq2_alarm_burden.png",
+    "figure_b_k4_2023_gearbox_temporal_residual_fuzzy.png",
+    "figure_b_k5_2023_cooling_temporal_residual_fuzzy.png",
+    "figure_b_k4_2024_low_pressure_temporal_residual_fuzzy.png",
+    "figure_c_k4_2023_longitudinal.png",
+    "figure_d_pre_event_vs_background.png",
+    "figure_e_30_14_7_window_summary.png",
+    "figure_f_candidate_separation_state.png",
+    "figure_g_evidence_ladder_matrix.png"
+  ],
+  "final_reporting_verdict": "EVENT_ASSOCIATION_PRESENT_BUT_SPECIFICITY_LIMITED",
+  "frozen_scientific_artifacts_unchanged": true,
+  "methodology_changes": "NONE",
+  "optional_thermal_residual_state_figure": "NOT GENERATED - REDUNDANT",
+  "reporting_only": true,
+  "rq1_figure": {
+    "path": "outputs/kelmarsh_2022_2024/final_results_v1/plots/rq1_xgb_turbine_performance.png",
+    "source": "frozen_healthy_validation_results_only",
+    "status": "EXISTING_FROZEN_FIGURE_REUSED"
+  },
+  "verdict_vocabulary": [
+    "TEMPORALLY_SPECIFIC_AND_INTERPRETABLE",
+    "DETECTION_STRONG_INTERPRETATION_PARTIAL",
+    "EVENT_ASSOCIATION_PRESENT_BUT_SPECIFICITY_LIMITED",
+    "LIMITED_EVENT_SPECIFICITY_AND_MECHANISM_ISOLATION"
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "branch": "refactor/kelmarsh-2022-2024-multievent",
+  "environment": {
+    "packages": {
+      "coverage": "7.15.4",
+      "matplotlib": "3.11.1",
+      "mypy": "2.3.0",
+      "numpy": "2.5.2",
+      "pandas": "3.0.5",
+      "pyarrow": "25.0.1",
+      "pytest": "9.1.1",
+      "ruff": "0.16.2"
+    },
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.11 (main, Aug 18 2025, 19:17:54) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "event_registry_content_hash": "ac6089535884e48a53fd7991fc0e00412d13390d75e5552849e7f87e841bb375",
+  "exact_reporting_configuration": {
+    "experiment_id": "EXP-20260824-002",
+    "frozen_inputs": {
+      "detector_artifact_sha256": {
+        "detections_monitoring": "efdd724890a743c366d9f113133b8035246c8c368c8bd64d85c312d17c712019",
+        "detections_validation": "979e14704721be9e481803b12e082016b649a5bf6710e01a49b153510f0dfea0",
+        "ewma_monitoring": "41991931380b46234565bb33ce2d47ccc3829279e78aa0ae3146ee8f7de4adac",
+        "ewma_validation": "d51e2d8f275b7808dd474568bbb488cb6ff8bdaffc7a0f4e092ea8a56f274cf2"
+      },
+      "event_registry_content_hash": "ac6089535884e48a53fd7991fc0e00412d13390d75e5552849e7f87e841bb375",
+      "event_registry_file_sha256": "8c9d72aa342843bbedc64eafedcc8b5a75ce6bd23fc001642e0eb2eb22a6081d",
+      "final_freeze_sha256": "977b94920f9d71dfa03d529fd87215034713cbb1813ee90702276868d8d07b36",
+      "final_results_directory": "outputs/kelmarsh_2022_2024/final_results_v1",
+      "fmea_v1_path": "backend/app/fmea/rulesets/initial_v1.yaml",
+      "fmea_v1_sha256": "1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740",
+      "fuzzy_results_directory": "outputs/kelmarsh_2022_2024/fuzzy_fmea_v2",
+      "fuzzy_v2_freeze_sha256": "c5e6dcda96c16d9dde0e804680a4442bfc196ddd24829b9d586390c81ac9b281",
+      "model_binary_sha256": "2575e8b73f8be560a715b52e609b3e64693fa4590c64a820a4ef145a00e59e02",
+      "reporting_v1_directory": "outputs/kelmarsh_2022_2024/final_reporting_v1"
+    },
+    "interpretation_ceiling": "Registered status/maintenance timestamps are not true physical fault onset. Alarm enrichment is descriptive, fuzzy support is candidate compatibility, and the available evidence cannot establish causal or unique mechanism diagnosis.",
+    "output_directory": "outputs/kelmarsh_2022_2024/final_reporting_v2",
+    "reporting_rules": {
+      "alarm_hours": "union_of_timestamp_level_persistence_qualified_alarm_mask",
+      "all_zero_fuzzy_state": "OUTSIDE_FMEA_RULE_COVERAGE",
+      "background_exclusion": "existing_first_milestone_minus_30_days_through_registered_case_end",
+      "boundary_observation": "closest_valid_timestamp_absolute_distance_tie_choose_earlier",
+      "days_per_year": 365.25,
+      "episode_count_and_duration": "frozen_final_episode_representation",
+      "exact_tie_tolerance": 1e-12,
+      "expected_interval_minutes": 10,
+      "fixed_pre_event_windows_days": [
+        30,
+        14,
+        7
+      ],
+      "fmea_005": "NOT_EVALUABLE",
+      "k4_2023_anchors": {
+        "final_intervention_basis": "final_chronological_registered_gearbox_exchange_intervention",
+        "final_intervention_milestone_id": "K4-2023-GEARBOX-M025",
+        "first_warning_milestone_id": "K4-2023-GEARBOX-M001"
+      },
+      "lead_time_lookback_days": 30,
+      "positive_tie_fuzzy_state": "OVERLAPPING_CANDIDATE_SUPPORT",
+      "rate_ratio_zero_denominator": "positive_numerator_Inf_both_zero_NaN_no_epsilon",
+      "unique_positive_fuzzy_state": "LEADING_RULE_SUPPORT_PATTERN"
+    },
+    "reporting_version": "2.0.0",
+    "study_id": "kelmarsh-2022-2024-final-reporting"
+  },
+  "execution_timestamp_utc": "2026-08-25T13:23:50.459491+00:00",
+  "final_reporting_v2_freeze": "PASSED",
+  "frozen_scientific_artifact_sha256": {
+    "detections_monitoring": "efdd724890a743c366d9f113133b8035246c8c368c8bd64d85c312d17c712019",
+    "detections_validation": "979e14704721be9e481803b12e082016b649a5bf6710e01a49b153510f0dfea0",
+    "event_registry_file": "8c9d72aa342843bbedc64eafedcc8b5a75ce6bd23fc001642e0eb2eb22a6081d",
+    "ewma_monitoring": "41991931380b46234565bb33ce2d47ccc3829279e78aa0ae3146ee8f7de4adac",
+    "ewma_validation": "d51e2d8f275b7808dd474568bbb488cb6ff8bdaffc7a0f4e092ea8a56f274cf2",
+    "final_pre_results_freeze": "977b94920f9d71dfa03d529fd87215034713cbb1813ee90702276868d8d07b36",
+    "fmea_v1_yaml": "1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740",
+    "fuzzy_v2_freeze": "c5e6dcda96c16d9dde0e804680a4442bfc196ddd24829b9d586390c81ac9b281",
+    "model_binary": "2575e8b73f8be560a715b52e609b3e64693fa4590c64a820a4ef145a00e59e02"
+  },
+  "generated_artifacts": [
+    {
+      "bytes": 2179,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/chapter4_5_evidence_map.md",
+      "sha256": "745036fd030dcbe1ccc52770c1d8c5c0b506483f9dc17a40c2957ea757783260"
+    },
+    {
+      "bytes": 9785,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/chapter4_results_evidence_pack.md",
+      "sha256": "3b7d1931e9e8a2b1780fb45f5ea9bc25eff722763cee3f500ee7761b3acce104"
+    },
+    {
+      "bytes": 3942,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/chapter5_discussion_evidence_pack.md",
+      "sha256": "1c814898a287be21ac6a20bbe69bea52874f07fc31ee34c35718fa92f641d952"
+    },
+    {
+      "bytes": 111398,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/figure_a_rq2_alarm_burden.png",
+      "sha256": "4a417e7382d69cf6013b097cb420affe989177178e56f9b714eda552f5205bfb"
+    },
+    {
+      "bytes": 653998,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/figure_b_k4_2023_gearbox_temporal_residual_fuzzy.png",
+      "sha256": "5fccefecc1a63de2e754bb19920386c215b61cdb496ec09baf00251ef23a7829"
+    },
+    {
+      "bytes": 601333,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/figure_b_k4_2024_low_pressure_temporal_residual_fuzzy.png",
+      "sha256": "cd3961831c759af941c2faaf4f7952446f85e0e50dc0a096d170b4a7d9bd4ac0"
+    },
+    {
+      "bytes": 589957,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/figure_b_k5_2023_cooling_temporal_residual_fuzzy.png",
+      "sha256": "2fb40fa1141fed9162278b57f0b97d1fb8c1342e42367eaf503c0c7b198d9384"
+    },
+    {
+      "bytes": 758650,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/figure_c_k4_2023_longitudinal.png",
+      "sha256": "6cc93500555b5616c3483736e885c860e1f59934bb109ef6cf3963fdcf8580d9"
+    },
+    {
+      "bytes": 193528,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/figure_d_pre_event_vs_background.png",
+      "sha256": "a00a542636330afb24556422d8ba1a4f3847c8a11142d9cf2ebb5c0363323925"
+    },
+    {
+      "bytes": 173704,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/figure_e_30_14_7_window_summary.png",
+      "sha256": "cd8b3c708f1b6e0474b7582b3b95cbcc70b7edffd371388ebd120cca3c6a72ab"
+    },
+    {
+      "bytes": 79689,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/figure_f_candidate_separation_state.png",
+      "sha256": "c1db27bc3e09602ce54cc32a583f39b1d77417c71ff3d2d3d98fbcd03cfb7ef8"
+    },
+    {
+      "bytes": 131462,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/figure_g_evidence_ladder_matrix.png",
+      "sha256": "ac3d1d311eb2c7cc7c39852e4acf956515898682c4fbc5707803e92ba680ea79"
+    },
+    {
+      "bytes": 965,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_alarm_burden.csv",
+      "sha256": "1efd807f421c01b58abd0a1fd64d87f9154e26057fa823556b087e172132ae5d"
+    },
+    {
+      "bytes": 1140,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_alarm_burden.md",
+      "sha256": "14c8aaae6362ffb28765522b6b00aada1554cd1cbd4df71f75493f689234efc3"
+    },
+    {
+      "bytes": 1972,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_background_comparison.csv",
+      "sha256": "9a03f6efad3b9f93b7fb80c58e3a80bc4963434919238f34f89e897cfd9fbbaf"
+    },
+    {
+      "bytes": 2064,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_background_comparison.md",
+      "sha256": "20d193e553f50788ee3cc34e8f8be9ae39b7b94ae2e1f41a92cb706193e61b86"
+    },
+    {
+      "bytes": 1874,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_cross_case_summary.csv",
+      "sha256": "107fedd8edaac3a99a51e3d118e237fb71dffb4ae446b2796a4898e327718334"
+    },
+    {
+      "bytes": 2190,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_cross_case_summary.md",
+      "sha256": "00ac5c4e804f439188a0de4f71cce3df49eb36995f39def2553ea3bb82fe8a41"
+    },
+    {
+      "bytes": 9701,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_event_windows.csv",
+      "sha256": "5ef2f88c6ece6fcf8721093fabf8c9ab668997bd0c6b16c5eb954c5ba921812e"
+    },
+    {
+      "bytes": 9499,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_event_windows.md",
+      "sha256": "dc030c7d190f179c1fcbc5702877dd5ad31686530c0d421d665dcb694ef7b744"
+    },
+    {
+      "bytes": 481,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_evidence_ladder.csv",
+      "sha256": "b9b25b9e745d02bf0d4386b47a1a6ff292e916c4bd1058e398090fa4f7de2c1c"
+    },
+    {
+      "bytes": 748,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_evidence_ladder.md",
+      "sha256": "bfc60288c3972a43d0e9f76adfa0924ad663b85e19ff939e82620cf0bc3d0799"
+    },
+    {
+      "bytes": 10285,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_fuzzy_landmarks.csv",
+      "sha256": "3a739372709e6709442089916adee864e7ef4e915981ace0cc642c2a1197a8fc"
+    },
+    {
+      "bytes": 10785,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_fuzzy_landmarks.md",
+      "sha256": "de937c4dadedefd19063bf295c528a8d877a0638e70bb69be959ec1f7448bab0"
+    },
+    {
+      "bytes": 5144,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_input_verification.json",
+      "sha256": "20aa1a2210586a252ffee697ba0c3c051bf42feff57bfa3b462c306671ef4401"
+    },
+    {
+      "bytes": 4258,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_lead_times.csv",
+      "sha256": "fec666ff2270654b2e6687ed9ae0be3fcfd525a02a0316b33eaffe0050ef94c7"
+    },
+    {
+      "bytes": 2549,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_quality_control.json",
+      "sha256": "04366d6968c3ee88c1d5baace5e930a3cf58ce6079d0637929cd5c05406da5ce"
+    },
+    {
+      "bytes": 1040,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/final_reporting_v2_summary.json",
+      "sha256": "a7ebb4ba680556eb8de951a6790b7abbd0c2b1f9614acef102b129381ab06872"
+    },
+    {
+      "bytes": 4189,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/k4_2023_longitudinal_reporting.csv",
+      "sha256": "814415e62a640f16ace8ce70e619774a0b4dc12dfe237933cd24f7fb91508186"
+    },
+    {
+      "bytes": 4634,
+      "path": "outputs/kelmarsh_2022_2024/final_reporting_v2/k4_2023_longitudinal_reporting.md",
+      "sha256": "a727f2da661cd61dc9b91ebfebd433da9693aa3ea5a1e6ca932affac0b7534a0"
+    }
+  ],
+  "modified_files": [
+    "M backend/tests/test_final_audit.py",
+    " M backend/tests/test_fuzzy_fmea_v2.py",
+    "?? backend/app/evaluation/final_reporting.py",
+    "?? backend/tests/test_final_reporting.py",
+    "?? configs/kelmarsh_final_reporting_v1.yaml",
+    "?? configs/kelmarsh_final_reporting_v2.yaml",
+    "?? outputs/",
+    "?? scripts/run_final_reporting_enhancement.py",
+    "?? scripts/run_final_reporting_v2.py"
+  ],
+  "optional_figure_h": "OMITTED - fixed-landmark residual-state trajectory would add clutter without new frozen evidence",
+  "raw_source_hash_verification_record_sha256": "c265779842ab7181a1c9c340d1df942fa0769210c7222c1c117680205e30af6f",
+  "reporting_configuration_path": "configs/kelmarsh_final_reporting_v2.yaml",
+  "reporting_configuration_sha256": "c9efce7c6d6bf1aee2cf167240637e8781ed01bd1978b84b849e35f7f3305b4f",
+  "reporting_only": true,
+  "reporting_version": "2.0.0",
+  "schema_version": "1.0.0",
+  "scientific_method_changes": "NONE",
+  "source_commit": "96fbbf34b6cd7a11897df6a9c1bee34b1ca6107f",
+  "test_results": {
+    "excluded_preliminary_environment_runs": [
+      "A sandboxed run was invalid because pytest temporary-directory fixture access was denied.",
+      "A subsequent run used a valid external temp directory but was invalid because Git was absent from PATH; it was superseded by the final passing run with the installed Git directory added to PATH."
+    ],
+    "final_test_run": {
+      "collected": 671,
+      "command": ".venv\\Scripts\\python.exe -m pytest --basetemp C:\\Users\\mokhles.khedhri.993\\AppData\\Local\\Temp\\wind-gearbox-final-reporting-v2-pytest",
+      "coverage_gate": "PASSED",
+      "coverage_percent": 93.51,
+      "coverage_required_percent": 93.0,
+      "elapsed_seconds": 81.27,
+      "errors": 0,
+      "failed": 0,
+      "git_path_added_for_provenance_tests": "C:\\Users\\mokhles.khedhri.993\\AppData\\Local\\Programs\\Git\\cmd",
+      "passed": 671,
+      "warnings": 10
+    },
+    "focused_reporting_tests": {
+      "command": ".venv\\Scripts\\python.exe -m pytest tests\\test_final_reporting.py --no-cov -q",
+      "failed": 0,
+      "passed": 23,
+      "status": "PASSED"
+    },
+    "overall_status": "PASSED",
+    "schema_version": "1.0.0",
+    "scope_checks": {
+      "architecture_checks": "PASSED",
+      "detector_artifacts_unchanged": true,
+      "event_registry_unchanged": true,
+      "existing_leakage_tests": "PASSED_WITHIN_FULL_SUITE",
+      "fmea_v1_unchanged": true,
+      "frozen_artifact_integrity": "PASSED",
+      "fuzzy_v2_unchanged": true,
+      "model_artifact_unchanged": true,
+      "monitoring_parameters_recomputed_or_changed": false,
+      "raw_source_verification_record_unchanged": true,
+      "reproduction_tests": "PASSED_WITHIN_FULL_SUITE",
+      "unit_and_integration_tests": "PASSED"
+    },
+    "static_checks": {
+      "architecture": {
+        "command": ".venv\\Scripts\\lint-imports.exe",
+        "outcome": "1 contract kept, 0 broken; 70 files and 207 dependencies analysed",
+        "status": "PASSED"
+      },
+      "mypy": {
+        "command": ".venv\\Scripts\\mypy.exe",
+        "outcome": "Success: no issues found in 71 source files",
+        "status": "PASSED"
+      },
+      "ruff_format": {
+        "command": ".venv\\Scripts\\ruff.exe format --check . ..\\scripts",
+        "outcome": "141 files already formatted",
+        "status": "PASSED"
+      },
+      "ruff_lint": {
+        "command": ".venv\\Scripts\\ruff.exe check . ..\\scripts",
+        "outcome": "All checks passed!",
+        "status": "PASSED"
+      }
+    },
+    "warning_note": "The 10 passing-run warnings comprise existing joblib/NumPy deprecations and NumPy correlation runtime warnings; no reporting-V2 assertion failed."
+  }
+}

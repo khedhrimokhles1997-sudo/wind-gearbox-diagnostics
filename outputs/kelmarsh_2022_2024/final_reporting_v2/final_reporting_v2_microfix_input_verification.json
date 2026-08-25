@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0.0",
+  "audit_phase": "PRE_MICROFIX_CURRENT_STATE",
+  "created_at_utc": "2026-08-25T16:45:12.921473+00:00",
+  "audit_result": "MICRO_CORRECTIONS_REQUIRED",
+  "repository": {
+    "branch": "refactor/kelmarsh-2022-2024-multievent",
+    "head_commit": "96fbbf34b6cd7a11897df6a9c1bee34b1ca6107f",
+    "working_tree_clean": false,
+    "compact_status": [
+      "M backend/tests/test_final_audit.py",
+      "M backend/tests/test_fuzzy_fmea_v2.py",
+      "?? backend/app/evaluation/final_reporting.py",
+      "?? backend/tests/test_final_reporting.py",
+      "?? configs/kelmarsh_final_reporting_v1.yaml",
+      "?? configs/kelmarsh_final_reporting_v2.yaml",
+      "?? outputs/",
+      "?? scripts/run_final_reporting_enhancement.py",
+      "?? scripts/run_final_reporting_v2.py"
+    ]
+  },
+  "current_reporting_v2_freeze": {
+    "status": "PASSED",
+    "manifest_sha256": "055f65cc97956c44198a5debed2ea13e34d9b0c8735ba2a42bd197f413d6ce37",
+    "recorded_sha256": "055f65cc97956c44198a5debed2ea13e34d9b0c8735ba2a42bd197f413d6ce37",
+    "digest_matches": true,
+    "recorded_artifact_count": 30,
+    "artifact_hash_mismatches": []
+  },
+  "frozen_scientific_artifact_sha256": {
+    "model_binary": "2575e8b73f8be560a715b52e609b3e64693fa4590c64a820a4ef145a00e59e02",
+    "model_metadata": "0e4c3ef2a2c1a7d965a346bf04a02433b85d444e2f5db472b3658a116ad8c491",
+    "ewma_validation": "d51e2d8f275b7808dd474568bbb488cb6ff8bdaffc7a0f4e092ea8a56f274cf2",
+    "detections_validation": "979e14704721be9e481803b12e082016b649a5bf6710e01a49b153510f0dfea0",
+    "ewma_monitoring": "41991931380b46234565bb33ce2d47ccc3829279e78aa0ae3146ee8f7de4adac",
+    "detections_monitoring": "efdd724890a743c366d9f113133b8035246c8c368c8bd64d85c312d17c712019",
+    "fmea_v1_yaml": "1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740",
+    "fuzzy_v2_freeze": "c5e6dcda96c16d9dde0e804680a4442bfc196ddd24829b9d586390c81ac9b281",
+    "final_pre_results_freeze": "977b94920f9d71dfa03d529fd87215034713cbb1813ee90702276868d8d07b36",
+    "event_registry_file": "8c9d72aa342843bbedc64eafedcc8b5a75ce6bd23fc001642e0eb2eb22a6081d",
+    "event_registry_content": "ac6089535884e48a53fd7991fc0e00412d13390d75e5552849e7f87e841bb375"
+  },
+  "reporting_configuration": {
+    "path": "configs/kelmarsh_final_reporting_v2.yaml",
+    "sha256": "c9efce7c6d6bf1aee2cf167240637e8781ed01bd1978b84b849e35f7f3305b4f",
+    "non_frozen_exact_tie_tolerance_present": true,
+    "exact_tie_tolerance_value": 1e-12
+  },
+  "reporting_artifact_sha256": {
+    "final_reporting_v2_alarm_burden.csv": "1efd807f421c01b58abd0a1fd64d87f9154e26057fa823556b087e172132ae5d",
+    "final_reporting_v2_background_comparison.csv": "9a03f6efad3b9f93b7fb80c58e3a80bc4963434919238f34f89e897cfd9fbbaf",
+    "final_reporting_v2_cross_case_summary.csv": "107fedd8edaac3a99a51e3d118e237fb71dffb4ae446b2796a4898e327718334",
+    "final_reporting_v2_event_windows.csv": "5ef2f88c6ece6fcf8721093fabf8c9ab668997bd0c6b16c5eb954c5ba921812e",
+    "final_reporting_v2_evidence_ladder.csv": "b9b25b9e745d02bf0d4386b47a1a6ff292e916c4bd1058e398090fa4f7de2c1c",
+    "final_reporting_v2_fuzzy_landmarks.csv": "3a739372709e6709442089916adee864e7ef4e915981ace0cc642c2a1197a8fc",
+    "final_reporting_v2_lead_times.csv": "fec666ff2270654b2e6687ed9ae0be3fcfd525a02a0316b33eaffe0050ef94c7",
+    "k4_2023_longitudinal_reporting.csv": "814415e62a640f16ace8ce70e619774a0b4dc12dfe237933cd24f7fb91508186",
+    "chapter4_results_evidence_pack.md": "3b7d1931e9e8a2b1780fb45f5ea9bc25eff722763cee3f500ee7761b3acce104",
+    "chapter5_discussion_evidence_pack.md": "1c814898a287be21ac6a20bbe69bea52874f07fc31ee34c35718fa92f641d952",
+    "chapter4_5_evidence_map.md": "745036fd030dcbe1ccc52770c1d8c5c0b506483f9dc17a40c2957ea757783260",
+    "figure_a_rq2_alarm_burden.png": "4a417e7382d69cf6013b097cb420affe989177178e56f9b714eda552f5205bfb",
+    "figure_b_k4_2023_gearbox_temporal_residual_fuzzy.png": "5fccefecc1a63de2e754bb19920386c215b61cdb496ec09baf00251ef23a7829",
+    "figure_b_k4_2024_low_pressure_temporal_residual_fuzzy.png": "cd3961831c759af941c2faaf4f7952446f85e0e50dc0a096d170b4a7d9bd4ac0",
+    "figure_b_k5_2023_cooling_temporal_residual_fuzzy.png": "2fb40fa1141fed9162278b57f0b97d1fb8c1342e42367eaf503c0c7b198d9384",
+    "figure_c_k4_2023_longitudinal.png": "6cc93500555b5616c3483736e885c860e1f59934bb109ef6cf3963fdcf8580d9",
+    "figure_d_pre_event_vs_background.png": "a00a542636330afb24556422d8ba1a4f3847c8a11142d9cf2ebb5c0363323925",
+    "figure_e_30_14_7_window_summary.png": "cd8b3c708f1b6e0474b7582b3b95cbcc70b7edffd371388ebd120cca3c6a72ab",
+    "figure_f_candidate_separation_state.png": "c1db27bc3e09602ce54cc32a583f39b1d77417c71ff3d2d3d98fbcd03cfb7ef8",
+    "figure_g_evidence_ladder_matrix.png": "ac3d1d311eb2c7cc7c39852e4acf956515898682c4fbc5707803e92ba680ea79"
+  },
+  "microfix_findings": {
+    "scientific_numbers_currently_valid": true,
+    "exact_tie_tolerance_must_be_removed": true,
+    "zero_support_narrative_depends_on_alarm_state": false,
+    "whole_case_physical_interpretation_uses_complete_trajectory": false,
+    "k4_truncation_disclosure_needs_strengthening": true,
+    "figure_g_requires_regeneration": true,
+    "rq1_figure_requires_readability_audit": true,
+    "optional_thermal_state_trajectory_default": "NOT_GENERATED_REDUNDANT"
+  },
+  "scope_decision": "PROCEED_WITH_REPORTING_ONLY_MICROFIX",
+  "expected_scientific_numerical_change": "NONE"
+}

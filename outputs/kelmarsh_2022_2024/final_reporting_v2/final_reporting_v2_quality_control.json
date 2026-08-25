@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "overall_status": "PASSED",
+  "final_test_run": {
+    "command": ".venv\\Scripts\\python.exe -m pytest --basetemp C:\\Users\\mokhles.khedhri.993\\AppData\\Local\\Temp\\wind-gearbox-final-reporting-v2-pytest",
+    "git_path_added_for_provenance_tests": "C:\\Users\\mokhles.khedhri.993\\AppData\\Local\\Programs\\Git\\cmd",
+    "collected": 671,
+    "passed": 671,
+    "failed": 0,
+    "errors": 0,
+    "warnings": 10,
+    "coverage_percent": 93.51,
+    "coverage_required_percent": 93.0,
+    "coverage_gate": "PASSED",
+    "elapsed_seconds": 81.27
+  },
+  "focused_reporting_tests": {
+    "command": ".venv\\Scripts\\python.exe -m pytest tests\\test_final_reporting.py --no-cov -q",
+    "passed": 23,
+    "failed": 0,
+    "status": "PASSED"
+  },
+  "static_checks": {
+    "ruff_lint": {
+      "command": ".venv\\Scripts\\ruff.exe check . ..\\scripts",
+      "outcome": "All checks passed!",
+      "status": "PASSED"
+    },
+    "ruff_format": {
+      "command": ".venv\\Scripts\\ruff.exe format --check . ..\\scripts",
+      "outcome": "141 files already formatted",
+      "status": "PASSED"
+    },
+    "mypy": {
+      "command": ".venv\\Scripts\\mypy.exe",
+      "outcome": "Success: no issues found in 71 source files",
+      "status": "PASSED"
+    },
+    "architecture": {
+      "command": ".venv\\Scripts\\lint-imports.exe",
+      "outcome": "1 contract kept, 0 broken; 70 files and 207 dependencies analysed",
+      "status": "PASSED"
+    }
+  },
+  "scope_checks": {
+    "unit_and_integration_tests": "PASSED",
+    "existing_leakage_tests": "PASSED_WITHIN_FULL_SUITE",
+    "reproduction_tests": "PASSED_WITHIN_FULL_SUITE",
+    "architecture_checks": "PASSED",
+    "frozen_artifact_integrity": "PASSED",
+    "model_artifact_unchanged": true,
+    "detector_artifacts_unchanged": true,
+    "fmea_v1_unchanged": true,
+    "fuzzy_v2_unchanged": true,
+    "event_registry_unchanged": true,
+    "raw_source_verification_record_unchanged": true,
+    "monitoring_parameters_recomputed_or_changed": false
+  },
+  "excluded_preliminary_environment_runs": [
+    "A sandboxed run was invalid because pytest temporary-directory fixture access was denied.",
+    "A subsequent run used a valid external temp directory but was invalid because Git was absent from PATH; it was superseded by the final passing run with the installed Git directory added to PATH."
+  ],
+  "warning_note": "The 10 passing-run warnings comprise existing joblib/NumPy deprecations and NumPy correlation runtime warnings; no reporting-V2 assertion failed."
+}

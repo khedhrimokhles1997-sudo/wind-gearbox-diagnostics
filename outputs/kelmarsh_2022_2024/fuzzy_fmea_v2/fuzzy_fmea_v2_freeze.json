@@ -1,0 +1,170 @@
+{
+  "code_commit": "96fbbf34b6cd7a11897df6a9c1bee34b1ca6107f",
+  "created_at_utc": "2026-08-24T21:54:35.210292+00:00",
+  "fmea_v1": {
+    "path": "backend\\app\\fmea\\rulesets\\initial_v1.yaml",
+    "sha256": "1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740"
+  },
+  "frozen_inference": {
+    "and_operator": "minimum",
+    "categorical_translation": {
+      "any": 1,
+      "high": "mu_HIGH",
+      "low": "mu_LOW",
+      "normal": "mu_NORMAL"
+    },
+    "probabilities": "NONE",
+    "support_threshold": "NONE",
+    "unavailable_required_channel": "NOT_EVALUABLE",
+    "weights": "NONE"
+  },
+  "frozen_scope": {
+    "association_days": 14,
+    "eligible_for_detection_cases_only": true,
+    "episode_sources": [
+      "gearbox_oil_temperature",
+      "gearbox_bearing_temperature",
+      "independent_union",
+      "coordinated_same_direction"
+    ],
+    "expected_interval_minutes": 10,
+    "persistence_qualified_only": true,
+    "post_freeze_exploratory": true
+  },
+  "frozen_summaries": {
+    "case_rule_maximum": "maximum_of_episode_maxima",
+    "case_rule_median": "median_of_episode_medians",
+    "cross_case_heatmap": "maximum_episode_support",
+    "healthy_percentile_definition": "proportion of healthy validation support values <= event support",
+    "leading_candidate_order": [
+      "case_rule_maximum_desc",
+      "case_rule_median_desc",
+      "rule_id_asc"
+    ],
+    "meaningful_narrowing_margin_min_exclusive": 0.1,
+    "meaningful_narrowing_percentile_min": 0.95,
+    "strong_overlap_margin_max": 0.1
+  },
+  "fuzzy_fmea_v2_freeze": "PASSED",
+  "healthy_reference_csv_sha256": "33620780b951c8c4ac8f466fa0855c6325a8425f88ac4eb71b0b1962b13a9cf7",
+  "healthy_reference_procedure": {
+    "inclusion": "all stored validation EWMA rows with both thermal channels",
+    "monitoring_used": false,
+    "partition": "frozen healthy 2022 VALIDATION",
+    "percentile": "proportion of healthy validation support values <= event support",
+    "unit": "one two-channel timestamp per evaluable rule"
+  },
+  "healthy_reference_report_sha256": "92cbc5ea87c9ebe543521249a7b1b951c25e0bea5c2369eee56a603fe9e28d85",
+  "implementation_sha256": "f0cf1140b0af135c81b69c4df4cc6326f8d7cb61dfdb8a93ee91d29ca0c281f2",
+  "interpretation_ceiling": "Preliminary candidate-mechanism matching from two highly redundant thermal consequences; status evidence supplies context, but support intensities do not establish cause, probability, diagnostic accuracy, or mechanism ground truth.",
+  "matched_sensitivity_artifact_sha256": "bfa4cd0b234ff5366a5660b416d20511b8860b23fa25927c8b864036fc007db9",
+  "matched_strategy_multipliers": {
+    "coordinated_same_direction": 8.5,
+    "independent_union": 10.0
+  },
+  "membership_figure_sha256": "b21f3d5a9658a1b5bcfad8a302326bc2e1dd0089ac67771e32ffd60ad8deb338",
+  "membership_specification": {
+    "boundaries": "stored_frozen_validation_control_limits",
+    "high": "0 if x <= 0; x/U if 0 < x < U; 1 if x >= U",
+    "input": "stored_continuous_ewma",
+    "low": "1 if x <= L; (-x)/(-L) if L < x < 0; 0 if x >= 0",
+    "normal": "0 if x <= L; (x-L)/(-L) if L < x < 0; (U-x)/U if 0 <= x < U; 0 if x >= U",
+    "positions_tuned_on_monitoring": false
+  },
+  "membership_specification_sha256": "e85c547313e028d195007d0dd3ba33df5094a707f2921bf927d3220f84afce71",
+  "monitoring_outcomes_accessed_before_freeze": false,
+  "parent_hashes": {
+    "detections_test": "efdd724890a743c366d9f113133b8035246c8c368c8bd64d85c312d17c712019",
+    "detections_validation": "979e14704721be9e481803b12e082016b649a5bf6710e01a49b153510f0dfea0",
+    "ewma_test": "41991931380b46234565bb33ce2d47ccc3829279e78aa0ae3146ee8f7de4adac",
+    "ewma_validation": "d51e2d8f275b7808dd474568bbb488cb6ff8bdaffc7a0f4e092ea8a56f274cf2",
+    "final_pre_results_freeze": "977b94920f9d71dfa03d529fd87215034713cbb1813ee90702276868d8d07b36",
+    "fmea_v1_yaml": "1222ed0f342578012fb8cdb0921eea556bc9a676cacd1539304ddfb096164740",
+    "parent_protocol": "9a4bb7a69e23dbd7a8279d17ef23626ed8ea1c6e50f697dccc289e62320a9671"
+  },
+  "post_freeze_exploratory": true,
+  "pre_results_freeze": "PASSED",
+  "prespecification_sha256": "85cbffc19ece8b06cb56e2d36196361bc29c24ed17c661599fb6c43f54c3824f",
+  "protocol_path": "configs\\kelmarsh_fuzzy_fmea_v2.yaml",
+  "protocol_sha256": "1e45b0f3973679c09c8b4b3ed9b247ba2f3115b3c8009668d32e3c1c65fa0713",
+  "rule_mapping": [
+    {
+      "and_operator": "minimum",
+      "antecedents": {
+        "gearbox_bearing_temperature": "any",
+        "gearbox_oil_temperature": "high"
+      },
+      "fuzzy_translation": {
+        "gearbox_bearing_temperature": "1",
+        "gearbox_oil_temperature": "mu_HIGH"
+      },
+      "mechanism": "gear_teeth_wear",
+      "rule_id": "FMEA-001"
+    },
+    {
+      "and_operator": "minimum",
+      "antecedents": {
+        "gearbox_bearing_temperature": "high",
+        "gearbox_oil_temperature": "any"
+      },
+      "fuzzy_translation": {
+        "gearbox_bearing_temperature": "mu_HIGH",
+        "gearbox_oil_temperature": "1"
+      },
+      "mechanism": "hss_bearing_failure",
+      "rule_id": "FMEA-002"
+    },
+    {
+      "and_operator": "minimum",
+      "antecedents": {
+        "gearbox_bearing_temperature": "normal",
+        "gearbox_oil_temperature": "high"
+      },
+      "fuzzy_translation": {
+        "gearbox_bearing_temperature": "mu_NORMAL",
+        "gearbox_oil_temperature": "mu_HIGH"
+      },
+      "mechanism": "lss_planetary_bearing_failure",
+      "rule_id": "FMEA-003"
+    },
+    {
+      "and_operator": "minimum",
+      "antecedents": {
+        "gearbox_bearing_temperature": "high",
+        "gearbox_oil_temperature": "high"
+      },
+      "fuzzy_translation": {
+        "gearbox_bearing_temperature": "mu_HIGH",
+        "gearbox_oil_temperature": "mu_HIGH"
+      },
+      "mechanism": "lubrication_system_degradation",
+      "rule_id": "FMEA-004"
+    },
+    {
+      "and_operator": "minimum",
+      "antecedents": {
+        "gearbox_oil_temperature": "normal",
+        "generator_bearing_front_temperature": "high",
+        "generator_bearing_rear_temperature": "high"
+      },
+      "fuzzy_translation": {
+        "gearbox_oil_temperature": "mu_NORMAL",
+        "generator_bearing_front_temperature": "mu_HIGH",
+        "generator_bearing_rear_temperature": "mu_HIGH"
+      },
+      "mechanism": "electrical_generator_side_influence",
+      "rule_id": "FMEA-005"
+    }
+  ],
+  "rule_mapping_sha256": "4d2df18b0ab1b1433fe1825ea65c00173e0ba18da704a124822bcd8b9cd8920a",
+  "thresholds_and_bounds": {
+    "gearbox_bearing_temperature": {
+      "lower": -1.1992307227568175,
+      "upper": 1.1992307227568175
+    },
+    "gearbox_oil_temperature": {
+      "lower": -1.2287838100598036,
+      "upper": 1.2287838100598036
+    }
+  }
+}
